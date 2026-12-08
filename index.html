@@ -409,7 +409,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} 
 /* Para a versão publicada no GitHub Pages já entrar conectada, cole a
    publishable key do projeto entre as aspas de SUPABASE_KEY. */
 var SUPABASE_URL="https://oyfsuomlbztowecguiym.supabase.co";
-var SUPABASE_KEY="";
+var SUPABASE_KEY="sb_publishable_uLEF4Mbvo2LO84I8L-4MJQ_KpllZJRG";
 var SB_KEY_STORE="grupo-mestrado-sbkey";
 function sbKey(){if(SUPABASE_KEY)return SUPABASE_KEY;try{return localStorage.getItem(SB_KEY_STORE)||"";}catch(e){return "";}}
 var sbLoaded=false,sbSyncing=false,sbPending=false,sbTimer=null,sbLastError="";
