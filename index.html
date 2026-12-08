@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Grupo de Mestrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --surface:#ffffff; --surface-alt:#f3f7f1; --text:#243324; --dim:#68766a;
+  --border:#dde6da; --accent:#2f7d4f; --accent-dark:#256b42; --on-accent:#fff;
+  --accent-2:#d97b29; --urgent:#b3382a; --radius:18px;
+  --shadow:0 1px 3px rgba(36,51,36,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:1rem;color:var(--text)}
+a{color:var(--accent)}
+.wrap{max-width:1024px;margin:0 auto;padding:16px 16px 120px}
+header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+h1{font-size:1.65rem;font-weight:900;margin:0;line-height:1.15}
+.subtitle{color:var(--dim);font-size:.92rem;margin:4px 0 0}
+.plants-head{height:64px;width:auto;image-rendering:pixelated;flex-shrink:0}
+.plants-row{height:48px;width:auto;max-width:100%;image-rendering:pixelated}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:10px;border:1px solid transparent;padding:8px 16px;font-weight:700;font-size:.95rem;background:var(--accent);color:var(--on-accent);text-decoration:none}
+.btn:hover{background:var(--accent-dark)}
+.btn.ghost{background:#fff;border-color:var(--border);color:var(--text)}
+.btn.small{padding:6px 12px;font-size:.85rem;min-height:2rem}
+.btn.danger{background:#fff;color:var(--urgent);border-color:var(--border)}
+.field label{display:block;font-size:.88rem;font-weight:700;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff;padding:8px 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.mt{margin-top:14px}.mb{margin-bottom:14px}
+.muted{color:var(--dim);font-size:.9rem}
+.small{font-size:.82rem;color:var(--dim)}
+.error{color:var(--urgent);font-weight:700;font-size:.9rem}
+.notice{background:var(--surface-alt);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;font-weight:800;flex-shrink:0}
+.avatar.sm{width:28px;height:28px;font-size:11px}.avatar.md{width:36px;height:36px;font-size:12px}
+/* summary banner */
+.banner{background:var(--accent);color:#fff;border-radius:var(--radius);padding:18px}
+.banner .big{font-size:1.9rem;font-weight:900}
+.banner .big span{font-size:1.05rem;font-weight:600}
+/* task rows */
+.task{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+.checkbtn{width:32px;height:32px;border-radius:999px;border:2px solid var(--border);background:#fff;color:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-size:16px;font-weight:900}
+.checkbtn.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.done-title{text-decoration:line-through;opacity:.6}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.75rem;font-weight:800}
+/* mural */
+.note{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-wd{text-align:center;font-size:.75rem;font-weight:700;color:var(--dim);padding:4px 0}
+.cal-day{min-height:44px;border-radius:10px;border:1px solid transparent;background:#fff;font-size:.9rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text)}
+.cal-day.today{border-color:var(--accent);font-weight:800}
+.cal-day.sel{background:var(--accent);color:#fff;font-weight:800}
+.dots{display:flex;gap:3px}.dot{width:6px;height:6px;border-radius:999px}
+/* board */
+.board{display:grid;gap:20px}
+@media(min-width:900px){.board{grid-template-columns:1fr 1fr 1fr}}
+.move-btn{border:1px solid var(--border);background:#fff;border-radius:999px;padding:4px 10px;font-size:.75rem;font-weight:700;color:var(--accent);min-height:2rem}
+/* helpers */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.bob{animation:bob 2.6s ease-in-out infinite;display:block}
+.bob-late{animation-delay:1.3s}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+.speech{background:var(--surface-alt);border-radius:var(--radius);padding:12px 16px;position:relative}
+.chatlog{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:85%;border-radius:16px;padding:8px 12px;font-size:.9rem;white-space:pre-wrap}
+.bubble.user{align-self:flex-end;background:var(--accent);color:#fff}
+.bubble.helper{align-self:flex-start;background:var(--surface-alt)}
+/* drive */
+.drive-hero{background:#eaf4e6;border:1px solid var(--border);border-radius:24px;padding:16px}
+.drive-grid{display:grid;gap:10px}
+@media(min-width:640px){.drive-grid{grid-template-columns:1fr 1fr}}
+.drive-card{display:flex;gap:12px;align-items:flex-start;height:100%;background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px;text-decoration:none;color:var(--text)}
+.drive-card:hover{border-color:var(--accent)}
+.folder-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;flex-shrink:0}
+/* venues */
+.venue{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+/* bottom nav */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:40}
+.bottomnav-inner{max-width:560px;margin:0 auto 8px;padding:0 12px}
+.bottomnav-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border:1px solid var(--border);border-radius:999px;padding:6px;box-shadow:0 6px 20px rgba(36,51,36,.14)}
+.tabbtn{display:flex;flex-direction:column;align-items:center;gap:2px;border:none;background:transparent;border-radius:999px;padding:8px 4px;font-size:.72rem;font-weight:800;color:var(--dim);min-height:3rem}
+.tabbtn.active{background:var(--accent);color:#fff}
+.tabbtn .ic{font-size:1.15rem;line-height:1}
+section.tab{display:none}section.tab.active{display:block}
+h2.sec{font-size:1.25rem;font-weight:900;margin:0 0 4px}
+h3.sec{font-size:1.05rem;font-weight:900;margin:0}
+ul.clean{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.checkline{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;min-height:2rem}
+.checkline input{margin-top:3px;width:16px;height:16px;flex-shrink:0}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media(min-width:640px){.modal-bg{align-items:center}}
+.modal{background:#fff;border-radius:var(--radius);padding:16px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
+.bars{display:flex;align-items:flex-end;gap:24px;height:112px;padding:0 8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.bar{width:100%;max-width:56px;border-radius:10px 10px 0 0}
+.stat-grid{display:grid;gap:8px}
+@media(min-width:640px){.stat-grid{grid-template-columns:1fr 1fr 1fr}}
+.stat{background:var(--surface-alt);border-radius:14px;padding:10px 12px}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;border:1px solid var(--border);border-radius:999px;padding:10px 14px 10px 38px;background:#fff}
+.search-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--dim)}
+footer{margin-top:28px;text-align:center}
+select{max-width:100%}
+#filterMember{flex:1 1 160px;min-width:0;max-width:300px}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Grupo de Mestrado</h1>
+      <p class="subtitle">Pendências, recados, prazos e as regras da RBTC — num lugar só.</p>
+      <p class="small" style="margin-top:6px">Ligado ao projeto estudoscoletivos no Supabase — o cartão aqui embaixo mostra o estado da conexão.</p>
+    </div>
+    <img class="plants-head" src="data:image/jpeg;base64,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" alt="Plantinhas em pixel art em potinhos de vidro">
+  </header>
+
+  <!-- Conexão Supabase -->
+  <div class="card mb" id="sbCard" role="status" style="padding:12px 16px">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <p style="margin:0;font-weight:800;flex:1;min-width:200px" id="sbStatus">🔌 Conectando ao Supabase…</p>
+      <button class="btn ghost small" id="sbRefresh" type="button">↻ Atualizar</button>
+    </div>
+    <p class="small" style="margin:2px 0 0" id="sbDetail">Projeto <strong>estudoscoletivos</strong> · <strong>tasks</strong>, <strong>notes</strong> e <strong>events</strong>.</p>
+    <div id="sbKeyBox" style="display:none;margin-top:8px">
+      <p class="muted" style="margin:0">Cole a <strong>publishable key</strong> do projeto (Supabase → Project Settings → API Keys). É a chave pública dele — a mesma que vai no código no GitHub Pages.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <input id="sbKeyInput" type="text" autocomplete="off" spellcheck="false" placeholder="Cole aqui a publishable / anon key" style="flex:1;min-width:200px;border:1px solid var(--border);border-radius:10px;padding:8px 10px">
+        <button class="btn" id="sbKeySave" type="button">Conectar</button>
+      </div>
+      <p class="error" id="sbKeyError" role="alert" style="margin:4px 0 0"></p>
+    </div>
+  </div>
+
+  <!-- PENDÊNCIAS -->
+  <section class="tab active" id="tab-pendencias" aria-label="Pendências do grupo">
+    <div class="banner">
+      <div class="big"><span id="openCount">0</span> <span id="openLabel">pendências abertas</span></div>
+      <p style="margin:4px 0 0;font-size:.9rem;opacity:.92" id="nextDue">Nenhum prazo marcado nas pendências abertas.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center" class="mt">
+      <button class="btn" id="toggleTaskForm" type="button">+ Nova pendência</button>
+      <label class="sr" for="filterMember" style="position:absolute;left:-9999px">Filtrar por pessoa</label>
+      <select id="filterMember" style="border:1px solid var(--border);border-radius:10px;padding:8px;background:#fff"></select>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:.9rem;min-height:2.25rem"><input type="checkbox" id="hideDone" style="width:16px;height:16px"> Ocultar concluídas</label>
+    </div>
+    <div id="taskFormWrap" class="mt" style="display:none"></div>
+    <div id="taskEditWrap" class="mt"></div>
+    <ul class="clean mt" id="taskList"></ul>
+    <p class="muted mt" id="taskEmpty" style="text-align:center;display:none"></p>
+  </section>
+
+  <!-- MURAL -->
+  <section class="tab" id="tab-mural" aria-label="Mural de notas do grupo">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between">
+      <p class="muted" style="flex:1;min-width:220px;margin:0">Cada pessoa fala com a sua cor. Escolha quem está falando, escreva o recado — e, se virar trabalho, transforme a nota em pendência com um toque. Dá para anexar arquivos às notas.</p>
+      <button class="btn ghost small" id="openEmailModal" type="button">✉ Registrar e-mail recebido</button>
+    </div>
+    <form id="noteForm" class="card mt">
+      <div class="field"><label for="noteAuthor">Quem está falando</label><select id="noteAuthor"></select>
+      <p class="small" id="proxyHint" style="display:none;margin-top:4px">✉ O Prof. Aparecido não usa esta interface — registre aqui o que ele mandou por e-mail, na cor dele.</p></div>
+      <div class="field mt"><label for="noteBody">Nota</label><textarea id="noteBody" rows="3" placeholder="Ex.: O professor aprovou o ensaio e autorizou a submissão à RBTC."></textarea></div>
+      <div class="field mt"><label for="noteFile">Anexar arquivo (opcional)</label><input type="file" id="noteFile" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,.docx">
+      <p class="small">Imagem, PDF, texto ou .docx, até 2 MB. A nota vai para o Supabase e aparece para o grupo todo; o arquivo anexo fica salvo neste navegador, junto da nota.</p></div>
+      <p class="error" id="noteError" role="alert"></p>
+      <button class="btn mt" type="submit">Publicar no mural</button>
+    </form>
+    <p class="notice mt" id="muralNotice" role="status" style="display:none"></p>
+    <div id="emailSection" class="mt" style="display:none">
+      <h3 class="sec">✉ E-mails recebidos <span class="small" id="emailCount"></span></h3>
+      <p class="small">Registros feitos à mão pelo grupo do que chegou por e-mail — esta página não lê o e-mail de ninguém sozinha.</p>
+      <ul class="clean mt" id="emailList"></ul>
+    </div>
+    <ul class="clean mt" id="noteList"></ul>
+    <p class="muted mt" id="noteEmpty" style="text-align:center;display:none">O mural está vazio. A primeira nota pode ser um recado, uma decisão ou algo que chegou por e-mail.</p>
+    <input type="file" id="attachFile" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,.docx" style="display:none" aria-label="Escolher arquivo para anexar à nota">
+  </section>
+
+  <!-- CALENDÁRIO -->
+  <section class="tab" id="tab-calendario" aria-label="Calendário do grupo">
+    <div class="cal-head">
+      <button class="btn ghost small" id="calPrev" type="button" aria-label="Mês anterior">‹</button>
+      <h2 class="sec" id="calTitle"></h2>
+      <button class="btn ghost small" id="calNext" type="button" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="cal-grid mt" id="calWeek"></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <p class="small">Bolinha laranja: prazo de pendência · bolinha verde: compromisso.</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px" class="mt">
+      <h3 class="sec" id="dayTitle"></h3>
+      <button class="btn small" id="toggleEventForm" type="button">+ Compromisso</button>
+    </div>
+    <div id="eventFormWrap" class="mt" style="display:none"></div>
+    <ul class="clean mt" id="dayList"></ul>
+    <p class="muted" id="dayEmpty" style="display:none">Nada neste dia. Toque em “Compromisso” para marcar algo.</p>
+  </section>
+
+  <!-- PAINEL -->
+  <section class="tab" id="tab-painel" aria-label="Painel detalhado do grupo">
+    <!-- Ajudantes -->
+    <div class="card">
+      <h3 class="sec">🌱 Ajudantes do painel</h3>
+      <p class="muted">A Íris fica de olho no quadro de pendências e o Otto, nos prazos. Toque num deles para ouvir a próxima dica — ou converse com eles escrevendo aqui embaixo. Eles respondem com os dados reais do grupo, direto nesta página.</p>
+      <div class="speech mt" aria-live="polite"><p style="margin:0" id="speechText"></p></div>
+      <div style="display:flex;justify-content:space-around" class="mt">
+        <button type="button" id="talkIris" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px" aria-label="Ouvir a Íris">
+          <span class="bob"><svg viewBox="0 0 120 120" width="92" height="92" aria-hidden="true"><path d="M60 36 C60 28 60 24 60 18" fill="none" stroke="#2f7d4f" stroke-width="4" stroke-linecap="round"/><path d="M60 20 C52 8 40 6 32 9 C34 20 46 25 60 20 Z" fill="#3d9e63"/><path d="M60 20 C68 8 80 6 88 9 C86 20 74 25 60 20 Z" fill="#4cb877"/><ellipse cx="38" cy="100" rx="10" ry="5" fill="#2f7d4f"/><ellipse cx="82" cy="100" rx="10" ry="5" fill="#2f7d4f"/><ellipse cx="60" cy="70" rx="35" ry="31" fill="#57b96f"/><ellipse cx="60" cy="80" rx="20" ry="16" fill="#8fd0a0"/><circle cx="47" cy="66" r="4.5" fill="#1c2b21"/><circle cx="73" cy="66" r="4.5" fill="#1c2b21"/><circle cx="48.5" cy="64.5" r="1.5" fill="#fff"/><circle cx="74.5" cy="64.5" r="1.5" fill="#fff"/><path d="M52 78 Q60 85 68 78" fill="none" stroke="#1c2b21" stroke-width="3" stroke-linecap="round"/><ellipse cx="38" cy="76" rx="5" ry="3" fill="#e88ca0" opacity=".7"/><ellipse cx="82" cy="76" rx="5" ry="3" fill="#e88ca0" opacity=".7"/></svg></span>
+          <strong style="color:#2f7d4f">Íris</strong>
+        </button>
+        <button type="button" id="talkOtto" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px" aria-label="Ouvir o Otto">
+          <span class="bob bob-late"><svg viewBox="0 0 120 120" width="92" height="92" aria-hidden="true"><line x1="60" y1="22" x2="60" y2="10" stroke="#b34d12" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="8" r="5" fill="#e2571e"/><rect x="12" y="50" width="9" height="20" rx="4" fill="#c2571b"/><rect x="99" y="50" width="9" height="20" rx="4" fill="#c2571b"/><rect x="42" y="84" width="36" height="12" rx="5" fill="#d96f26"/><rect x="34" y="96" width="52" height="9" rx="4.5" fill="#b34d12"/><rect x="21" y="24" width="78" height="62" rx="17" fill="#ef8f3c"/><rect x="31" y="35" width="58" height="38" rx="11" fill="#fdeeda"/><circle cx="50" cy="51" r="4.5" fill="#40260f"/><circle cx="70" cy="51" r="4.5" fill="#40260f"/><circle cx="51.5" cy="49.5" r="1.5" fill="#fff"/><circle cx="71.5" cy="49.5" r="1.5" fill="#fff"/><path d="M52 63 Q60 69 68 63" fill="none" stroke="#40260f" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="90" r="3" fill="#fdeeda"/></svg></span>
+          <strong style="color:#c2571b">Otto</strong>
+        </button>
+      </div>
+      <div class="mt" style="border-top:1px solid var(--border);padding-top:12px">
+        <h4 style="margin:0 0 6px;font-size:.92rem" id="chatTitle">Conversar com a Íris</h4>
+        <div class="chatlog" id="chatLog"></div>
+        <form id="chatForm" style="display:flex;gap:8px;margin-top:8px">
+          <label for="chatInput" style="position:absolute;left:-9999px">Escreva para o ajudante</label>
+          <input id="chatInput" style="flex:1;border:1px solid var(--border);border-radius:10px;padding:8px 10px" placeholder="Ex.: O que ainda falta fazer?">
+          <button class="btn" type="submit" aria-label="Enviar pergunta" style="padding:8px 14px">➤</button>
+        </form>
+        <p class="small">Toque na Íris ou no Otto para escolher com quem conversar. A conversa fica só nesta tela, enquanto a página está aberta.</p>
+      </div>
+    </div>
+
+    <!-- Atividade -->
+    <div class="card mt">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h3 class="sec">📊 Atividade do grupo</h3>
+        <span class="pill" id="pctPill" style="background:var(--accent-2);color:#fff;display:none"></span>
+      </div>
+      <div id="activityBody"></div>
+    </div>
+
+    <!-- Drive -->
+    <div class="card mt">
+      <h3 class="sec">📂 Pastas do Drive</h3>
+      <p class="muted">A pasta do grupo de estudos do Prof. Aparecido no Google Drive e as subpastas de cada projeto. Toque numa pasta para abrir direto no Drive.</p>
+      <div class="drive-hero mt">
+        <p class="small" style="font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:0">Pasta principal</p>
+        <p style="font-weight:900;font-size:1.1rem;margin:4px 0">1 - Grupo de Trabalho - Aparecido da Silva</p>
+        <p class="muted" style="margin:0">A pasta raiz do grupo — é aqui que ficam todas as subpastas de projetos.</p>
+        <a class="btn mt" href="https://drive.google.com/drive/folders/1eagB_t_6KprB1lSvZ57rdP7SB4qSmr2m" target="_blank" rel="noreferrer">Abrir pasta no Google Drive ↗</a>
+      </div>
+      <div class="search-wrap mt">
+        <span class="search-ic">🔍</span>
+        <input type="search" id="driveSearch" placeholder="Buscar pasta…" aria-label="Buscar pasta do Drive">
+      </div>
+      <div class="drive-grid mt" id="driveGrid"></div>
+      <p class="muted" id="driveEmpty" style="display:none"></p>
+    </div>
+
+    <!-- Quadro -->
+    <h2 class="sec mt" style="margin-top:22px">Quadro do grupo</h2>
+    <div class="board mt">
+      <div><h3 class="sec">Ainda falta fazer <span class="small" id="cntPendente"></span></h3><ul class="clean mt" id="boardPendente"></ul></div>
+      <div><h3 class="sec">Em andamento <span class="small" id="cntAndamento"></span></h3><ul class="clean mt" id="boardAndamento"></ul></div>
+      <div><h3 class="sec">Já foi feito <span class="small" id="cntFeito"></span></h3><ul class="clean mt" id="boardFeito"></ul></div>
+    </div>
+
+    <!-- RBTC -->
+    <div class="card mt">
+      <h3 class="sec">📖 Regras da RBTC — Revista Brasileira de Terapias Cognitivas</h3>
+      <p class="muted">Publicação semestral da Federação Brasileira de Terapias Cognitivas (FBTC). Submissão online pelo sistema SGP, com avaliação por pares em duplo-cego. Idiomas: inglês (preferencialmente), português ou espanhol. O manuscrito não pode estar submetido ao mesmo tempo a outro veículo.</p>
+      <h4 style="margin:14px 0 4px">Tipos aceitos e tamanho</h4>
+      <ul style="margin:0;padding-left:18px;font-size:.92rem;display:flex;flex-direction:column;gap:4px">
+        <li><strong>Relatos de pesquisa</strong> — investigação original com dados empíricos: <strong>15 a 25 páginas</strong></li>
+        <li><strong>Artigos de revisão</strong> — revisão sistemática, revisão narrativa e artigo teórico: <strong>15 a 25 páginas</strong></li>
+        <li><strong>Comunicações breves</strong> — relatos breves de pesquisa, relatos de experiência, estudos de caso e notas técnicas: <strong>10 a 20 páginas</strong></li>
+        <li><strong>Entrevistas, comentários e resenhas</strong> — a critério da Comissão Editorial (fale antes com o Editor-Chefe): <strong>4 a 8 páginas</strong></li>
+      </ul>
+      <h4 style="margin:14px 0 4px">Resumo e abstract</h4>
+      <p style="font-size:.92rem;margin:0">Resumo em português de <strong>150 a 200 palavras</strong>, com <strong>3 palavras-chave</strong> (DeCS / BVS Psicologia). O abstract é a versão em inglês, com keywords do MeSH.</p>
+      <h4 style="margin:14px 0 4px">Prazos do processo</h4>
+      <p style="font-size:.92rem;margin:0">A revista é semestral e a página oficial não promete um prazo total até a publicação: primeiro a Comissão Editorial confere normas e pertinência; depois o texto vai aos pareceristas. O prazo que a revista fixa é o da reformulação — <strong>15 dias</strong> para devolver o manuscrito ajustado após receber as sugestões.</p>
+      <h4 style="margin:14px 0 6px">Checklist antes de submeter</h4>
+      <div id="rbtcChecklist" style="display:flex;flex-direction:column;gap:6px"></div>
+      <a href="http://pepsic.bvsalud.org/revistas/rbtc/pinstruc.htm" target="_blank" rel="noreferrer" style="display:inline-block;margin-top:12px;font-weight:700">Instruções oficiais aos autores (PePSIC) ↗</a>
+    </div>
+
+    <!-- Outras revistas / eventos / produções -->
+    <div class="mt">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h3 class="sec">📚 Outras revistas, eventos e produções</h3>
+        <button class="btn small" id="toggleVenueForm" type="button">+ Novo cadastro</button>
+      </div>
+      <p class="muted">Além da RBTC: cadastre aqui outras revistas (com as regras de cada uma), eventos do grupo e as produções em andamento.</p>
+      <div id="venueFormWrap" class="mt" style="display:none"></div>
+      <div id="venueEditWrap" class="mt"></div>
+      <div id="venueGroups" class="mt"></div>
+      <div style="text-align:center" class="mt"><img class="plants-row" src="data:image/jpeg;base64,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" alt="Fileira de plantinhas em pixel art em vasinhos coloridos"></div>
+    </div>
+
+    <!-- Publicar no GitHub Pages + Supabase -->
+    <div class="card mt">
+      <h3 class="sec">🚀 Publicar no GitHub Pages (com Supabase ligado)</h3>
+      <p class="muted">Esta página já está preparada para o GitHub Pages: é um único <strong>index.html</strong> + a pasta <strong>assets</strong> (as plantinhas), sem servidor próprio — quem guarda os dados compartilhados é o Supabase.</p>
+      <ol style="margin:8px 0 0;padding-left:20px;font-size:.92rem;display:flex;flex-direction:column;gap:4px">
+        <li>No código do <strong>index.html</strong>, procure <code>SUPABASE_KEY</code> e cole a publishable key do projeto <strong>estudoscoletivos</strong> entre as aspas (a URL já está preenchida). Assim quem abrir a página já entra conectado, sem precisar colar a chave.</li>
+        <li>Crie um repositório no GitHub e suba o <strong>index.html</strong> e a pasta <strong>assets</strong>.</li>
+        <li>No repositório: <strong>Settings → Pages → Deploy from a branch</strong>, escolha a branch principal e a pasta raiz. Em alguns minutos o GitHub mostra o endereço público da página.</li>
+        <li>Pronto: pendências (<em>tasks</em>), notas do mural (<em>notes</em>) e compromissos (<em>events</em>) salvam no Supabase e aparecem para todo mundo que abrir a página. Cadastros de revistas/eventos, registros de e-mail, anexos e o checklist da RBTC continuam guardados no navegador de cada pessoa — use o botão de baixar dados (JSON) aqui embaixo para levá-los junto.</li>
+      </ol>
+    </div>
+
+    <!-- Pessoas -->
+    <div class="mt">
+      <h3 class="sec">👥 Pessoas do grupo</h3>
+      <ul class="clean mt" id="memberList"></ul>
+      <div class="mt" style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="btn ghost small" id="exportBtn" type="button">⬇ Baixar dados (JSON)</button>
+        <label class="btn ghost small" for="importFile" style="cursor:pointer">⬆ Restaurar dados (JSON)</label>
+        <input type="file" id="importFile" accept="application/json" style="display:none">
+      </div>
+      <p class="small">Pendências, notas do mural e compromissos são compartilhados pelo Supabase: o que uma pessoa lança, o grupo todo vê. O JSON abaixo serve de cópia de segurança e também guarda o que fica só neste navegador (cadastros, registros de e-mail, anexos e checklist da RBTC).</p>
+    </div>
+  </section>
+
+  <footer>
+    <img class="plants-row" src="data:image/jpeg;base64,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" alt="" aria-hidden="true">
+    <p class="small">Grupo de Mestrado · Érica, Walter, Tati e Prof. Aparecido</p>
+  </footer>
+</div>
+
+<!-- Email modal -->
+<div class="modal-bg" id="emailModal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <h3 class="sec" id="emailModalTitle">✉ Registrar e-mail recebido</h3>
+      <button class="btn ghost small" id="closeEmailModal" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <p class="muted">Registro manual: esta página não lê o seu e-mail sozinha. Anote aqui o que chegou, para o grupo ficar sabendo — o registro aparece na lista do mural e pode virar nota ou pendência.</p>
+    <form id="emailForm">
+      <div class="field"><label for="emailMember">Quem mandou</label><select id="emailMember"></select></div>
+      <div class="field mt"><label for="emailSubject">Assunto do e-mail</label><input id="emailSubject" placeholder="Ex.: Parecer do ensaio da RBTC"></div>
+      <div class="field mt"><label for="emailDate">Data em que chegou</label><input id="emailDate" type="date"></div>
+      <div class="field mt"><label for="emailSummary">Resumo (opcional)</label><textarea id="emailSummary" rows="3" placeholder="O que o e-mail diz, em poucas linhas…"></textarea></div>
+      <p class="error" id="emailError" role="alert"></p>
+      <div style="display:flex;gap:8px" class="mt">
+        <button class="btn" type="submit">Registrar e-mail</button>
+        <button class="btn ghost" type="button" id="cancelEmailModal">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<nav class="bottomnav" aria-label="Seções do grupo">
+  <div class="bottomnav-inner"><div class="bottomnav-bar">
+    <button class="tabbtn active" data-tab="pendencias" type="button"><span class="ic">📋</span>Pendências</button>
+    <button class="tabbtn" data-tab="mural" type="button"><span class="ic">💬</span>Mural</button>
+    <button class="tabbtn" data-tab="calendario" type="button"><span class="ic">📅</span>Calendário</button>
+    <button class="tabbtn" data-tab="painel" type="button"><span class="ic">🗂️</span>Painel</button>
+  </div></div>
+</nav>
+
+<script>
+(function(){
+"use strict";
+var KEY="grupo-mestrado-github-v1";
+var MEMBERS=[
+ {id:1,name:"Érica",color:"#0f766e",proxy:false},
+ {id:2,name:"Walter",color:"#2563eb",proxy:false},
+ {id:3,name:"Tati",color:"#be185d",proxy:false},
+ {id:4,name:"Prof. Aparecido (José Aparecido da Silva)",color:"#7c3aed",proxy:true}
+];
+var STATUS_LABEL={pendente:"Pendente",em_andamento:"Em andamento",concluida:"Concluída"};
+var STATUS_ORDER=["pendente","em_andamento","concluida"];
+var RBTC_CHECK=[
+ "Resumo em português: 150 a 200 palavras, com 3 palavras-chave consultadas no DeCS",
+ "Abstract: versão em inglês do resumo, com keywords consultadas no MeSH",
+ "Texto formatado: A4, Times New Roman 12, margens de 2,5 cm, espaço duplo, alinhamento à esquerda, recuo de 1,25 cm",
+ "Referências no estilo APA (a página oficial indica a 6ª edição do manual)",
+ "Manuscrito anônimo no sistema; dados de autoria, títulos PT/EN e título abreviado vão nos campos do sistema",
+ "Figuras e tabelas indicadas no texto e enviadas separadamente (imagem com largura acima de 1000 px, DPI ≥ 200, TIFF ou JPG, até 5 MB)",
+ "Se houver parecer pedindo ajustes: 15 dias para devolver a versão reformulada pelo sistema, justificando por carta o que não for atendido"
+];
+var DRIVE_SUBS=[
+ {name:"RBTC",desc:"Revista Brasileira de Terapias Cognitivas — manuscritos, tabelas e submissões.",url:"https://drive.google.com/drive/folders/198Zvb81VAqGowrbUUGznYf-BNC3A-n8k"},
+ {name:"Livro 101",desc:"Materiais e arquivos do projeto do Livro 101.",url:"https://drive.google.com/drive/folders/11wPr7iZA5WRjlcnsVQ3Pb4HZgQlCeFCk"},
+ {name:"CYBERCONDRIA",desc:"Projeto de pesquisa sobre cibercondria — textos, dados e referências.",url:"https://drive.google.com/drive/folders/1erXI3TDYGSvXWn7QHzZwg8oJKgNBChmF"},
+ {name:"SAGE BRAIN INA MAKING",desc:"Arquivos do projeto SAGE — Brain in the Making.",url:"https://drive.google.com/drive/folders/12NsCVvNYZBfyGmVlexkA_Vgpv1cfR-iR"},
+ {name:"Comemorativo 10 da Coleção de Cognição Social",desc:"Edição comemorativa de 10 anos da Coleção de Cognição Social.",url:"https://drive.google.com/drive/folders/1oAnvdatywn6IeDWzz0gnDhXhizy6npNe"},
+ {name:"Aparecido Livros",desc:"Livros e obras do Prof. Aparecido.",url:"https://drive.google.com/drive/folders/1y2ZtvQQy-aY4uNpN13VMXplK_iOwJM0t"}
+];
+function seed(){
+ return {tasks:[{id:1,title:"Tirar a carta antiga e colocar a nova no gpapers",details:"",status:"pendente",assigneeId:1,dueDate:"2026-12-08",createdAt:new Date().toISOString()}],notes:[],events:[],venues:[],emails:[],attachments:[],rbtc:{},nextId:100};
+}
+var state;
+try{var raw=localStorage.getItem(KEY); state=raw?JSON.parse(raw):seed(); if(!state||!state.tasks) state=seed();}catch(e){state=seed();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} scheduleSync();}
+
+/* ---------- Supabase (projeto estudoscoletivos) ---------- */
+/* Para a versão publicada no GitHub Pages já entrar conectada, cole a
+   publishable key do projeto entre as aspas de SUPABASE_KEY. */
+var SUPABASE_URL="https://oyfsuomlbztowecguiym.supabase.co";
+var SUPABASE_KEY="";
+var SB_KEY_STORE="grupo-mestrado-sbkey";
+function sbKey(){if(SUPABASE_KEY)return SUPABASE_KEY;try{return localStorage.getItem(SB_KEY_STORE)||"";}catch(e){return "";}}
+var sbLoaded=false,sbSyncing=false,sbPending=false,sbTimer=null,sbLastError="";
+var sbKnown={tasks:{},notes:{},events:{}};
+function sbHeaders(){var k=sbKey();return {"apikey":k,"Authorization":"Bearer "+k,"Content-Type":"application/json"};}
+function sbSetStatus(main,detail){var s=$("sbStatus");if(s)s.textContent=main;if(detail!=null){var d=$("sbDetail");if(d)d.innerHTML=detail;}}
+function sbShowKeyBox(show){var b=$("sbKeyBox");if(b)b.style.display=show?"block":"none";}
+function sbReq(method,path,body,extra){
+ var h=sbHeaders();if(extra)for(var k in extra)h[k]=extra[k];
+ var opt={method:method,headers:h};if(body!=null)opt.body=JSON.stringify(body);
+ return fetch(SUPABASE_URL+"/rest/v1/"+path,opt).then(function(r){
+  if(!r.ok)return r.text().then(function(t){throw new Error("Supabase "+r.status+": "+t.slice(0,180));});
+  return r.status===204?null:r.json().catch(function(){return null;});});
+}
+function mapTaskDb(r){return {id:r.id,_sb:true,title:r.title||"",details:r.details||"",status:r.status||"pendente",assigneeId:r.assignee_id!=null?Number(r.assignee_id):null,dueDate:r.due_date||null,createdAt:r.created_at||new Date().toISOString()};}
+function mapNoteDb(r){return {id:r.id,_sb:true,authorId:r.author_id!=null?Number(r.author_id):null,body:r.body||"",createdAt:r.created_at||new Date().toISOString()};}
+function mapEventDb(r){return {id:r.id,_sb:true,title:r.title||"",date:r.date,time:r.time||null,notes:r.notes||"",memberId:r.member_id!=null?Number(r.member_id):null,createdAt:r.created_at||new Date().toISOString()};}
+function taskToDb(t){return {title:t.title,details:t.details||"",status:t.status,assignee_id:t.assigneeId!=null?t.assigneeId:null,due_date:t.dueDate||null};}
+function noteToDb(n){return {author_id:n.authorId!=null?n.authorId:null,body:n.body};}
+function eventToDb(e){return {title:e.title,date:e.date,time:e.time||null,notes:e.notes||"",member_id:e.memberId!=null?e.memberId:null};}
+var SB_TABLES=[
+ {name:"tasks",rows:function(){return state.tasks;},set:function(v){state.tasks=v;},fromDb:mapTaskDb,toDb:taskToDb},
+ {name:"notes",rows:function(){return state.notes;},set:function(v){state.notes=v;},fromDb:mapNoteDb,toDb:noteToDb},
+ {name:"events",rows:function(){return state.events;},set:function(v){state.events=v;},fromDb:mapEventDb,toDb:eventToDb}
+];
+function loadShared(){
+ if(!sbKey()){sbShowKeyBox(true);sbSetStatus("⚠️ Supabase ainda não conectado — mostrando os dados deste navegador","Enquanto a chave não é colada no campo deste cartão, tudo continua funcionando e fica salvo só neste navegador.");return Promise.resolve(false);}
+ sbShowKeyBox(false);sbSetStatus("🔌 Conectando ao Supabase…");
+ return Promise.all(SB_TABLES.map(function(t){return sbReq("GET",t.name+"?select=*&order=created_at.desc");})).then(function(res){
+  SB_TABLES.forEach(function(t,i){var rows=(res[i]||[]).map(t.fromDb);t.set(rows);var known={};rows.forEach(function(r){known[String(r.id)]=true;});sbKnown[t.name]=known;});
+  sbLoaded=true;sbLastError="";
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+  sbSetStatus("🟢 Conectado ao Supabase — dados compartilhados com o grupo","Projeto <strong>estudoscoletivos</strong> · tabelas <strong>tasks</strong>, <strong>notes</strong> e <strong>events</strong>. Atualiza sozinho a cada 45 segundos.");
+  renderAll();return true;
+ }).catch(function(err){sbLastError=String(err&&err.message||err);sbSetStatus("🔴 Não consegui ler o Supabase — mostrando os dados deste navegador","Erro: "+esc(sbLastError)+" · Confira a chave e toque em “Atualizar”.");return false;});
+}
+function syncTable(t){
+ return sbReq("GET",t.name+"?select=id").then(function(remote){
+  var remoteIds={};(remote||[]).forEach(function(r){remoteIds[String(r.id)]=true;});
+  var local=t.rows();var chain=Promise.resolve();var keep={};
+  local.forEach(function(row){
+   chain=chain.then(function(){
+    if(row._sb&&row.id!=null&&remoteIds[String(row.id)]){keep[String(row.id)]=true;return sbReq("PATCH",t.name+"?id=eq."+encodeURIComponent(row.id),t.toDb(row));}
+    return sbReq("POST",t.name,t.toDb(row),{"Prefer":"return=representation"}).then(function(created){
+     var nr=created&&created[0];if(nr){row.id=nr.id;row._sb=true;if(nr.created_at)row.createdAt=nr.created_at;keep[String(nr.id)]=true;}
+    }).catch(function(){/* tenta de novo na próxima sincronização */});
+   });
+  });
+  return chain.then(function(){
+   /* Só apaga no servidor o que esta página já conhecia e foi excluído aqui —
+      lançamentos novos de outra pessoa do grupo nunca são apagados. */
+   var dels=(remote||[]).filter(function(r){return !keep[String(r.id)]&&sbKnown[t.name][String(r.id)];});
+   var dc=Promise.resolve();
+   dels.forEach(function(r){dc=dc.then(function(){return sbReq("DELETE",t.name+"?id=eq."+encodeURIComponent(r.id));});});
+   return dc.then(function(){var nk={};Object.keys(keep).forEach(function(k){nk[k]=true;});(remote||[]).forEach(function(r){if(!keep[String(r.id)]&&!sbKnown[t.name][String(r.id)])nk[String(r.id)]=true;});sbKnown[t.name]=nk;});
+  });
+ });
+}
+function syncShared(){
+ if(!sbKey()||!sbLoaded)return;
+ if(sbSyncing){sbPending=true;return;}
+ sbSyncing=true;
+ var chain=Promise.resolve();
+ SB_TABLES.forEach(function(t){chain=chain.then(function(){return syncTable(t);});});
+ chain.then(function(){sbLastError="";sbSetStatus("🟢 Conectado ao Supabase — dados compartilhados com o grupo","Projeto <strong>estudoscoletivos</strong> · tabelas <strong>tasks</strong>, <strong>notes</strong> e <strong>events</strong>. Atualiza sozinho a cada 45 segundos.");try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} renderAll();})
+ .catch(function(err){sbLastError=String(err&&err.message||err);sbSetStatus("🔴 Erro ao salvar no Supabase — suas alterações estão guardadas neste navegador","Erro: "+esc(sbLastError));})
+ .then(function(){sbSyncing=false;if(sbPending){sbPending=false;syncShared();}});
+}
+function scheduleSync(){if(!sbKey()||!sbLoaded)return;if(sbTimer)clearTimeout(sbTimer);sbTimer=setTimeout(syncShared,900);}
+function sbBusyEditing(){
+ if(document.querySelector("[data-taskform],[data-vform],#eventForm"))return true;
+ var nb=$("noteBody");if(nb&&nb.value.trim())return true;
+ var em=$("emailModal");if(em&&em.style.display!=="none")return true;
+ return false;
+}
+function initSupabase(){
+ var saveBtn=$("sbKeySave");
+ if(saveBtn)saveBtn.addEventListener("click",function(){
+  var v=$("sbKeyInput").value.trim();
+  if(!v){$("sbKeyError").textContent="Cole a chave antes de conectar.";return;}
+  $("sbKeyError").textContent="";
+  try{localStorage.setItem(SB_KEY_STORE,v);}catch(e){}
+  SUPABASE_KEY=v;sbLoaded=false;loadShared();
+ });
+ var ref=$("sbRefresh");
+ if(ref)ref.addEventListener("click",function(){sbLoaded=false;loadShared();});
+ loadShared();
+ setInterval(function(){if(sbKey()&&sbLoaded&&!sbSyncing&&!sbBusyEditing())loadShared();},45000);
+}
+function nid(){state.nextId=(state.nextId||100)+1;return state.nextId;}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function fmtDate(iso){if(!iso)return "";var p=iso.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:iso;}
+function fmtWhen(iso){var d=new Date(iso);return d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});}
+function fmtBytes(b){if(b<1024)return b+" B";if(b<1048576)return Math.round(b/1024)+" KB";return (b/1048576).toFixed(1).replace(".",",")+" MB";}
+function memberById(id){for(var i=0;i<MEMBERS.length;i++)if(MEMBERS[i].id===id)return MEMBERS[i];return null;}
+function initials(name){var c=name.replace(/^Prof\.\s*/i,"");var parts=c.split(/\s+/).filter(Boolean);var f=parts[0]?parts[0][0]:"?";var l=parts.length>1?parts[parts.length-1][0]:"";return (f+l).toUpperCase();}
+function avatar(m,size){if(!m)return '<span class="avatar '+(size||"md")+'" style="background:#ccc">?</span>';return '<span class="avatar '+(size||"md")+'" style="background:'+m.color+'" title="'+esc(m.name)+'">'+esc(initials(m.name))+"</span>";}
+function dueInfo(t,today){if(!t.dueDate||t.status==="concluida")return null;if(t.dueDate<today)return{label:"Atrasada · "+fmtDate(t.dueDate),urgent:true};if(t.dueDate===today)return{label:"Vence hoje",urgent:true};return{label:"Prazo "+fmtDate(t.dueDate),urgent:false};}
+
+/* ---------- Tabs ---------- */
+var tabBtns=document.querySelectorAll(".tabbtn");
+tabBtns.forEach(function(b){b.addEventListener("click",function(){tabBtns.forEach(function(x){x.classList.remove("active")});b.classList.add("active");document.querySelectorAll("section.tab").forEach(function(s){s.classList.remove("active")});$("tab-"+b.getAttribute("data-tab")).classList.add("active");window.scrollTo({top:0});});});
+
+/* ---------- Selects ---------- */
+function fillMemberSelect(sel,includeAll,includeNone){
+ var cur=sel.value;sel.innerHTML="";
+ if(includeAll)sel.innerHTML+='<option value="">Todas as pessoas</option>';
+ if(includeNone)sel.innerHTML+='<option value="">Sem responsável</option>';
+ MEMBERS.forEach(function(m){var o=document.createElement("option");o.value=m.id;o.textContent=m.name+(m.proxy?" (registrado pelo grupo)":"");sel.appendChild(o);});
+ if(cur)sel.value=cur;
+}
+fillMemberSelect($("filterMember"),true,false);
+fillMemberSelect($("noteAuthor"),false,false);
+fillMemberSelect($("emailMember"),false,false);
+$("noteAuthor").addEventListener("change",function(){var m=memberById(Number($("noteAuthor").value));$("proxyHint").style.display=m&&m.proxy?"block":"none";$("noteForm").style.borderTop=m?("4px solid "+m.color):"";});
+
+/* ---------- Tasks ---------- */
+var editingTaskId=null;
+function taskFormHTML(t){
+ return '<form class="card" data-taskform><div class="field"><label>Pendência</label><input name="title" value="'+esc(t?t.title:"")+'" placeholder="Ex.: Revisar o abstract do ensaio da RBTC"></div>'
+ +'<div class="field mt"><label>Detalhes (opcional)</label><textarea name="details" rows="3" placeholder="O que já foi feito, o que falta, links, observações…">'+esc(t?t.details:"")+'</textarea></div>'
+ +'<div class="grid2 mt"><div class="field"><label>Responsável</label><select name="assignee"></select></div><div class="field"><label>Prazo</label><input name="due" type="date" value="'+esc(t?t.dueDate||"":"")+'"></div></div>'
+ +(t?'<div class="field mt"><label>Situação</label><select name="status"><option value="pendente">Pendente</option><option value="em_andamento">Em andamento</option><option value="concluida">Concluída</option></select></div>':"")
+ +'<p class="error" data-err></p><div style="display:flex;gap:8px;flex-wrap:wrap" class="mt"><button class="btn" type="submit">'+(t?"Salvar alterações":"Adicionar pendência")+'</button><button class="btn ghost" type="button" data-cancel>Cancelar</button>'
+ +(t?'<button class="btn danger" type="button" data-del style="margin-left:auto">Excluir</button>':"")+"</div></form>";
+}
+function wireTaskForm(wrap,t){
+ var form=wrap.querySelector("form");if(!form)return;
+ var sel=form.querySelector('[name="assignee"]');fillMemberSelect(sel,false,true);if(t&&t.assigneeId)sel.value=t.assigneeId;
+ if(t)form.querySelector('[name="status"]').value=t.status;
+ form.querySelector("[data-cancel]").addEventListener("click",function(){wrap.innerHTML="";if(wrap.id==="taskFormWrap")wrap.style.display="none";editingTaskId=null;});
+ var del=form.querySelector("[data-del]");if(del)del.addEventListener("click",function(){state.tasks=state.tasks.filter(function(x){return x.id!==t.id});save();wrap.innerHTML="";editingTaskId=null;renderAll();});
+ form.addEventListener("submit",function(e){e.preventDefault();var title=form.querySelector('[name="title"]').value.trim();if(!title){form.querySelector("[data-err]").textContent="Dê um título à pendência.";return;}
+  var payload={title:title,details:form.querySelector('[name="details"]').value.trim(),assigneeId:sel.value?Number(sel.value):null,dueDate:form.querySelector('[name="due"]').value||null};
+  if(t){t.title=payload.title;t.details=payload.details;t.assigneeId=payload.assigneeId;t.dueDate=payload.dueDate;t.status=form.querySelector('[name="status"]').value;}
+  else{state.tasks.unshift({id:nid(),title:payload.title,details:payload.details,status:"pendente",assigneeId:payload.assigneeId,dueDate:payload.dueDate,createdAt:new Date().toISOString()});}
+  save();wrap.innerHTML="";if(wrap.id==="taskFormWrap")wrap.style.display="none";editingTaskId=null;renderAll();});
+}
+$("toggleTaskForm").addEventListener("click",function(){var w=$("taskFormWrap");if(w.style.display==="none"||!w.innerHTML){w.style.display="block";w.innerHTML=taskFormHTML(null);wireTaskForm(w,null);}else{w.style.display="none";w.innerHTML="";}});
+$("filterMember").addEventListener("change",renderTasks);
+$("hideDone").addEventListener("change",renderTasks);
+function renderTasks(){
+ var today=todayStr();var open=state.tasks.filter(function(t){return t.status!=="concluida"});
+ $("openCount").textContent=open.length;$("openLabel").textContent=open.length===1?"pendência aberta":"pendências abertas";
+ var nd=open.filter(function(t){return t.dueDate}).sort(function(a,b){return a.dueDate<b.dueDate?-1:1})[0];
+ $("nextDue").textContent=nd?("Próximo prazo: "+nd.title+" — "+fmtDate(nd.dueDate)):"Nenhum prazo marcado nas pendências abertas.";
+ var sorted=state.tasks.slice().sort(function(a,b){var r=function(t){return t.status==="concluida"?2:t.status==="em_andamento"?1:0};if(r(a)!==r(b))return r(a)-r(b);var da=a.dueDate||"9999-12-31",db=b.dueDate||"9999-12-31";if(da!==db)return da<db?-1:1;return b.id-a.id;});
+ var fm=$("filterMember").value,hd=$("hideDone").checked;
+ var vis=sorted.filter(function(t){if(hd&&t.status==="concluida")return false;if(fm&&t.assigneeId!==Number(fm))return false;return true;});
+ var ul=$("taskList");ul.innerHTML="";
+ vis.forEach(function(t){var m=t.assigneeId?memberById(t.assigneeId):null;var due=dueInfo(t,today);var done=t.status==="concluida";
+  var li=document.createElement("li");li.className="task";if(m)li.style.borderLeft="4px solid "+m.color;
+  li.innerHTML='<button type="button" class="checkbtn '+(done?"done":"")+'" aria-label="'+(done?"Reabrir":"Marcar como concluída")+": "+esc(t.title)+'">✓</button>'
+   +'<button type="button" style="flex:1;text-align:left;background:none;border:none;min-width:0;padding:0" aria-label="Editar pendência: '+esc(t.title)+'"><span class="'+(done?"done-title":"")+'" style="font-weight:700;font-size:1rem;display:block">'+esc(t.title)+'</span>'
+   +(t.details?'<span class="muted" style="display:block;font-size:.88rem">'+esc(t.details)+"</span>":"")
+   +'<span style="display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;margin-top:4px"><span>'+STATUS_LABEL[t.status]+"</span>"
+   +(m?'<span style="color:'+m.color+';font-weight:700">'+esc(m.name)+"</span>":"")
+   +(due?'<span style="font-weight:800;color:'+(due.urgent?"var(--urgent)":"var(--dim)")+'">'+esc(due.label)+"</span>":"")+"</span></button>";
+  li.querySelector(".checkbtn").addEventListener("click",function(){t.status=done?"pendente":"concluida";save();renderAll();});
+  li.querySelectorAll("button")[1].addEventListener("click",function(){editingTaskId=t.id;var w=$("taskEditWrap");w.innerHTML=taskFormHTML(t);wireTaskForm(w,t);w.scrollIntoView({behavior:"smooth",block:"center"});});
+  ul.appendChild(li);});
+ var empty=$("taskEmpty");if(!vis.length){empty.style.display="block";empty.textContent=state.tasks.length===0?"Nenhuma pendência por aqui ainda. Toque em “Nova pendência” para lançar a primeira.":"Nada neste filtro. Ajuste a pessoa ou volte a mostrar as concluídas.";}else empty.style.display="none";
+}
+
+/* ---------- Mural ---------- */
+var pendingFileData=null,attachNoteId=null;
+$("noteFile").addEventListener("change",function(){var f=$("noteFile").files[0];pendingFileData=null;if(!f)return;if(f.size>2*1024*1024){$("noteError").textContent="Arquivo muito grande: o limite nesta versão é de 2 MB.";$("noteFile").value="";return;}var r=new FileReader();r.onload=function(){pendingFileData={filename:f.name,mimeType:f.type,sizeBytes:f.size,dataUrl:r.result};};r.readAsDataURL(f);});
+$("noteForm").addEventListener("submit",function(e){e.preventDefault();var body=$("noteBody").value.trim();if(!body){$("noteError").textContent="Escreva a nota antes de publicar.";return;}$("noteError").textContent="";
+ var n={id:nid(),authorId:Number($("noteAuthor").value)||null,body:body,createdAt:new Date().toISOString()};state.notes.unshift(n);
+ if(pendingFileData){state.attachments.unshift({id:nid(),noteId:n.id,filename:pendingFileData.filename,mimeType:pendingFileData.mimeType,sizeBytes:pendingFileData.sizeBytes,dataUrl:pendingFileData.dataUrl});pendingFileData=null;$("noteFile").value="";}
+ $("noteBody").value="";save();renderAll();showNotice("Nota publicada no mural.");});
+function showNotice(msg){var el=$("muralNotice");el.textContent=msg;el.style.display="block";setTimeout(function(){el.style.display="none";},5000);}
+$("attachFile").addEventListener("change",function(){var f=$("attachFile").files[0];$("attachFile").value="";if(!f||attachNoteId==null)return;if(f.size>2*1024*1024){$("noteError").textContent="Arquivo muito grande: o limite nesta versão é de 2 MB.";return;}var r=new FileReader();var nidv=attachNoteId;r.onload=function(){state.attachments.unshift({id:nid(),noteId:nidv,filename:f.name,mimeType:f.type,sizeBytes:f.size,dataUrl:r.result});save();renderAll();};r.readAsDataURL(f);});
+function renderMural(){
+ var ul=$("noteList");ul.innerHTML="";
+ state.notes.forEach(function(n){var m=n.authorId?memberById(n.authorId):null;var li=document.createElement("li");li.className="note";if(m)li.style.borderLeft="4px solid "+m.color;
+  var atts=state.attachments.filter(function(a){return a.noteId===n.id});
+  var attHtml=atts.map(function(a){return '<div style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>📎</span><span style="flex:1;min-width:120px;font-size:.88rem;font-weight:700">'+esc(a.filename)+' <span class="small">'+fmtBytes(a.sizeBytes)+'</span></span>'+(a.dataUrl?'<a class="btn ghost small" href="'+a.dataUrl+'" download="'+esc(a.filename)+'">Baixar</a>':"")+(a.dataUrl&&a.mimeType.indexOf("image/")===0?'<img src="'+a.dataUrl+'" alt="'+esc(a.filename)+'" style="max-height:140px;max-width:100%;border-radius:8px">':"")+'<button type="button" class="btn ghost small" data-delatt="'+a.id+'">Excluir</button></div>';}).join("");
+  li.innerHTML='<div style="display:flex;gap:8px;align-items:center">'+avatar(m)+'<div style="flex:1;min-width:0"><p style="margin:0;font-weight:800;font-size:.88rem;color:'+(m?m.color:"inherit")+'">'+esc(m?m.name:"Sem autoria")+'</p><p class="small" style="margin:0">'+fmtWhen(n.createdAt)+(m&&m.proxy?" · via e-mail, registrado pelo grupo":"")+'</p></div><button type="button" class="btn ghost small" data-delnote aria-label="Excluir nota">🗑</button></div>'
+   +'<p style="white-space:pre-wrap;margin:8px 0 0">'+esc(n.body)+"</p>"+attHtml
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost small" data-convert>⇄ Virar pendência</button><button type="button" class="btn ghost small" data-attach>📎 Anexar arquivo</button></div>'
+   +'<div data-convertbox style="display:none;margin-top:10px"><label class="small" style="font-weight:700">Prazo da pendência (opcional)</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><input type="date" data-due style="border:1px solid var(--border);border-radius:10px;padding:6px"><button type="button" class="btn small" data-docreate>Criar pendência</button><button type="button" class="btn ghost small" data-cancelconv>Cancelar</button></div></div>';
+  li.querySelector("[data-delnote]").addEventListener("click",function(){state.notes=state.notes.filter(function(x){return x.id!==n.id});state.attachments=state.attachments.filter(function(a){return a.noteId!==n.id});save();renderAll();});
+  li.querySelectorAll("[data-delatt]").forEach(function(b){b.addEventListener("click",function(){var id=Number(b.getAttribute("data-delatt"));state.attachments=state.attachments.filter(function(a){return a.id!==id});save();renderAll();});});
+  var box=li.querySelector("[data-convertbox]");
+  li.querySelector("[data-convert]").addEventListener("click",function(){box.style.display="block";});
+  li.querySelector("[data-cancelconv]").addEventListener("click",function(){box.style.display="none";});
+  li.querySelector("[data-docreate]").addEventListener("click",function(){var due=box.querySelector("[data-due]").value||null;state.tasks.unshift({id:nid(),title:n.body.length>90?n.body.slice(0,90)+"…":n.body,details:n.body,status:"pendente",assigneeId:n.authorId,dueDate:due,createdAt:new Date().toISOString()});save();renderAll();showNotice("Nota transformada em pendência. Ela já aparece na aba Pendências.");});
+  li.querySelector("[data-attach]").addEventListener("click",function(){attachNoteId=n.id;$("attachFile").click();});
+  ul.appendChild(li);});
+ $("noteEmpty").style.display=state.notes.length?"none":"block";
+ /* emails */
+ var es=$("emailSection");if(state.emails.length){es.style.display="block";$("emailCount").textContent="("+state.emails.length+")";var eul=$("emailList");eul.innerHTML="";
+  state.emails.forEach(function(en){var m=en.memberId?memberById(en.memberId):null;var li=document.createElement("li");li.className="note";if(m)li.style.borderLeft="4px solid "+m.color;
+   li.innerHTML='<div style="display:flex;gap:8px;align-items:center">'+avatar(m)+'<div style="flex:1;min-width:0"><p style="margin:0;font-weight:800;font-size:.88rem;color:'+(m?m.color:"inherit")+'">'+esc(m?m.name:"Remetente não informado")+'</p><p class="small" style="margin:0">Recebido em '+fmtDate(en.receivedDate)+'</p></div><button type="button" class="btn ghost small" data-del aria-label="Excluir registro">🗑</button></div><p style="font-weight:700;margin:8px 0 0">'+esc(en.subject)+"</p>"+(en.summary?'<p class="muted" style="white-space:pre-wrap;margin:2px 0 0">'+esc(en.summary)+"</p>":"")
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost small" data-tonote>💬 Virar nota no mural</button><button type="button" class="btn ghost small" data-totask>⇄ Virar pendência</button></div>';
+   li.querySelector("[data-del]").addEventListener("click",function(){state.emails=state.emails.filter(function(x){return x.id!==en.id});save();renderAll();});
+   li.querySelector("[data-tonote]").addEventListener("click",function(){state.notes.unshift({id:nid(),authorId:en.memberId,body:(en.subject+(en.summary?"\n"+en.summary:"")),createdAt:new Date().toISOString()});save();renderAll();showNotice("Registro de e-mail publicado no mural como nota.");});
+   li.querySelector("[data-totask]").addEventListener("click",function(){state.tasks.unshift({id:nid(),title:en.subject,details:en.summary||"",status:"pendente",assigneeId:en.memberId,dueDate:null,createdAt:new Date().toISOString()});save();renderAll();showNotice("Registro de e-mail transformado em pendência.");});
+   eul.appendChild(li);});
+ }else{es.style.display="none";}
+}
+/* email modal */
+function openEmail(){$("emailModal").style.display="flex";$("emailDate").value=todayStr();$("emailError").textContent="";}
+function closeEmail(){$("emailModal").style.display="none";}
+$("openEmailModal").addEventListener("click",openEmail);
+$("closeEmailModal").addEventListener("click",closeEmail);
+$("cancelEmailModal").addEventListener("click",closeEmail);
+$("emailModal").addEventListener("click",function(e){if(e.target===$("emailModal"))closeEmail();});
+$("emailForm").addEventListener("submit",function(e){e.preventDefault();var s=$("emailSubject").value.trim();if(!s){$("emailError").textContent="Informe o assunto do e-mail.";return;}if(!$("emailDate").value){$("emailError").textContent="Informe a data em que o e-mail chegou.";return;}
+ state.emails.unshift({id:nid(),memberId:Number($("emailMember").value)||null,subject:s,receivedDate:$("emailDate").value,summary:$("emailSummary").value.trim(),createdAt:new Date().toISOString()});
+ $("emailSubject").value="";$("emailSummary").value="";save();closeEmail();renderAll();showNotice("E-mail registrado. Ele aparece na lista aqui do mural.");});
+
+/* ---------- Calendar ---------- */
+var MONTHS=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+var WDS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+var calNow=new Date(),calY=calNow.getFullYear(),calM=calNow.getMonth(),calSel=todayStr();
+$("calWeek").innerHTML=WDS.map(function(w){return '<span class="cal-wd">'+w+"</span>"}).join("");
+$("calPrev").addEventListener("click",function(){var d=new Date(calY,calM-1,1);calY=d.getFullYear();calM=d.getMonth();renderCal();});
+$("calNext").addEventListener("click",function(){var d=new Date(calY,calM+1,1);calY=d.getFullYear();calM=d.getMonth();renderCal();});
+function eventFormHTML(){
+ return '<form class="card" id="eventForm"><div class="field"><label>Compromisso em <span data-day></span></label><input name="title" placeholder="Ex.: Reunião com o Prof. Aparecido"></div><div class="grid2 mt"><div class="field"><label>Hora (opcional)</label><input name="time" type="time"></div><div class="field"><label>Com quem</label><select name="member"></select></div></div><div class="field mt"><label>Observações (opcional)</label><input name="notes" placeholder="Link da chamada, pauta, sala…"></div><p class="error" data-err></p><div style="display:flex;gap:8px" class="mt"><button class="btn" type="submit">Salvar compromisso</button><button class="btn ghost" type="button" data-cancel>Cancelar</button></div></form>';
+}
+$("toggleEventForm").addEventListener("click",function(){var w=$("eventFormWrap");if(w.style.display==="none"||!w.innerHTML){w.style.display="block";w.innerHTML=eventFormHTML();var f=w.querySelector("form");f.querySelector("[data-day]").textContent=fmtDate(calSel);var sel=f.querySelector('[name="member"]');sel.innerHTML='<option value="">Grupo todo</option>';MEMBERS.forEach(function(m){var o=document.createElement("option");o.value=m.id;o.textContent=m.name;sel.appendChild(o);});
+ f.querySelector("[data-cancel]").addEventListener("click",function(){w.style.display="none";w.innerHTML="";});
+ f.addEventListener("submit",function(e){e.preventDefault();var t=f.querySelector('[name="title"]').value.trim();if(!t){f.querySelector("[data-err]").textContent="Dê um nome ao compromisso.";return;}state.events.push({id:nid(),title:t,date:calSel,time:f.querySelector('[name="time"]').value||null,notes:f.querySelector('[name="notes"]').value.trim(),memberId:sel.value?Number(sel.value):null,createdAt:new Date().toISOString()});save();w.style.display="none";w.innerHTML="";renderAll();});}
+ else{w.style.display="none";w.innerHTML="";}});
+function renderCal(){
+ $("calTitle").textContent=MONTHS[calM]+" de "+calY;
+ var marks={};state.tasks.forEach(function(t){if(t.dueDate&&t.status!=="concluida"){(marks[t.dueDate]=marks[t.dueDate]||{t:0,e:0}).t++;}});state.events.forEach(function(e){(marks[e.date]=marks[e.date]||{t:0,e:0}).e++;});
+ var first=new Date(calY,calM,1).getDay(),days=new Date(calY,calM+1,0).getDate(),today=todayStr(),html="";
+ for(var i=0;i<first;i++)html+="<span></span>";
+ for(var d=1;d<=days;d++){var ds=calY+"-"+String(calM+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");var mk=marks[ds];
+  html+='<button type="button" class="cal-day'+(ds===today?" today":"")+(ds===calSel?" sel":"")+'" data-day="'+ds+'" aria-label="Dia '+fmtDate(ds)+'">'+d+(mk?'<span class="dots">'+(mk.t?'<span class="dot" style="background:'+(ds===calSel?"#fff":"var(--accent-2)")+'"></span>':"")+(mk.e?'<span class="dot" style="background:'+(ds===calSel?"#fff":"var(--accent)")+'"></span>':"")+"</span>":"")+"</button>";}
+ $("calGrid").innerHTML=html;
+ $("calGrid").querySelectorAll("[data-day]").forEach(function(b){b.addEventListener("click",function(){calSel=b.getAttribute("data-day");renderCal();});});
+ $("dayTitle").textContent=fmtDate(calSel);
+ var dl=$("dayList");dl.innerHTML="";var has=false;
+ state.events.filter(function(e){return e.date===calSel}).forEach(function(e){has=true;var m=e.memberId?memberById(e.memberId):null;var li=document.createElement("li");li.className="task";if(m)li.style.borderLeft="4px solid "+m.color;
+  li.innerHTML='<span style="font-size:1.1rem">📅</span><div style="flex:1;min-width:0"><p style="margin:0;font-weight:700">'+esc(e.time?e.time+" · ":"")+esc(e.title)+"</p>"+(e.notes?'<p class="muted" style="margin:0">'+esc(e.notes)+"</p>":"")+(m?'<p style="margin:0;font-size:.78rem;font-weight:700;color:'+m.color+'">'+esc(m.name)+"</p>":"")+'</div><button type="button" class="btn ghost small" aria-label="Excluir compromisso">🗑</button>';
+  li.querySelector("button").addEventListener("click",function(){state.events=state.events.filter(function(x){return x.id!==e.id});save();renderAll();});dl.appendChild(li);});
+ state.tasks.filter(function(t){return t.dueDate===calSel}).forEach(function(t){has=true;var m=t.assigneeId?memberById(t.assigneeId):null;var li=document.createElement("li");li.className="task";if(m)li.style.borderLeft="4px solid "+m.color;
+  li.innerHTML='<span style="font-size:1.1rem">📋</span><div style="flex:1"><p style="margin:0;font-weight:700" class="'+(t.status==="concluida"?"done-title":"")+'">Prazo: '+esc(t.title)+'</p><p class="small" style="margin:0">'+STATUS_LABEL[t.status]+(m?" · "+esc(m.name):"")+"</p></div>";dl.appendChild(li);});
+ $("dayEmpty").style.display=has?"none":"block";
+}
+
+/* ---------- Painel: activity, board, drive, venues, members ---------- */
+function renderActivity(){
+ var p=state.tasks.filter(function(t){return t.status==="pendente"}).length,a=state.tasks.filter(function(t){return t.status==="em_andamento"}).length,c=state.tasks.filter(function(t){return t.status==="concluida"}).length,total=state.tasks.length;
+ var pill=$("pctPill");if(total>0){pill.style.display="inline-block";pill.textContent=Math.round(c/total*100)+"% concluído";}else pill.style.display="none";
+ var body=$("activityBody");var today=todayStr();
+ if(total===0&&state.events.length===0){body.innerHTML='<p class="muted">Ainda não há pendências nem compromissos registrados — quando o grupo começar a lançar as coisas, o resumo aparece aqui.</p>';return;}
+ var max=Math.max(p,a,c,1);var bars=[{l:"Pendentes",v:p,col:"#d97b29"},{l:"Em andamento",v:a,col:"#2563eb"},{l:"Concluídas",v:c,col:"#2f7d4f"}];
+ var prox=state.tasks.filter(function(t){return t.status!=="concluida"&&t.dueDate}).map(function(t){return t.dueDate}).sort()[0];
+ var atras=state.tasks.filter(function(t){return t.status!=="concluida"&&t.dueDate&&t.dueDate<today}).length;
+ var evs=state.events.filter(function(e){return e.date>=today}).sort(function(x,y){return x.date<y.date?-1:1})[0];
+ body.innerHTML='<div class="bars mt" role="img" aria-label="Pendências: '+p+' pendentes, '+a+' em andamento, '+c+' concluídas.">'+bars.map(function(b){return '<div class="bar-col"><span style="font-weight:900">'+b.v+'</span><div class="bar" style="height:'+Math.max(8,b.v/max*72)+'px;background:'+b.col+'"></div><span class="small">'+b.l+"</span></div>"}).join("")+"</div>"
+  +'<div class="stat-grid mt"><div class="stat"><span class="small" style="font-weight:800;display:block">Próximo prazo</span><strong>'+(prox?fmtDate(prox):"Nenhum prazo aberto")+"</strong>"+(atras?'<span style="display:block;font-size:.78rem;font-weight:800;color:var(--urgent)">'+atras+" atrasada"+(atras>1?"s":"")+"</span>":"")+'</div><div class="stat"><span class="small" style="font-weight:800;display:block">Próximo compromisso</span><strong>'+(evs?fmtDate(evs.date)+" · "+esc(evs.title):"Nada no calendário")+'</strong></div><div class="stat"><span class="small" style="font-weight:800;display:block">Notas no mural</span><strong>'+state.notes.length+" "+(state.notes.length===1?"nota":"notas")+"</strong></div></div>";
+}
+function boardCard(t){
+ var m=t.assigneeId?memberById(t.assigneeId):null;var due=dueInfo(t,todayStr());
+ var li=document.createElement("li");li.className="task";li.style.flexDirection="column";if(m)li.style.borderLeft="4px solid "+m.color;
+ li.innerHTML='<p style="margin:0;font-weight:700">'+esc(t.title)+"</p>"+(t.details?'<p class="muted" style="margin:2px 0 0;white-space:pre-wrap">'+esc(t.details)+"</p>":"")
+  +'<p style="margin:4px 0 0;font-size:.78rem;display:flex;gap:10px;flex-wrap:wrap">'+(m?'<span style="font-weight:700;color:'+m.color+'">'+esc(m.name)+"</span>":"")+(due?'<span style="font-weight:'+(due.urgent?"800":"400")+';color:'+(due.urgent?"var(--urgent)":"var(--dim)")+'">'+esc(due.label)+"</span>":(t.dueDate?'<span class="small">Prazo '+fmtDate(t.dueDate)+"</span>":""))+"</p>"
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+STATUS_ORDER.filter(function(s){return s!==t.status}).map(function(s){return '<button type="button" class="move-btn" data-move="'+s+'">Mover para '+STATUS_LABEL[s].toLowerCase()+"</button>"}).join("")+"</div>";
+ li.querySelectorAll("[data-move]").forEach(function(b){b.addEventListener("click",function(){t.status=b.getAttribute("data-move");save();renderAll();});});
+ return li;
+}
+function renderBoard(){
+ var groups={pendente:$("boardPendente"),em_andamento:$("boardAndamento"),concluida:$("boardFeito")};
+ var counts={pendente:$("cntPendente"),em_andamento:$("cntAndamento"),concluida:$("cntFeito")};
+ STATUS_ORDER.forEach(function(s){var items=state.tasks.filter(function(t){return t.status===s});counts[s].textContent="("+items.length+")";var ul=groups[s];ul.innerHTML="";if(!items.length){ul.innerHTML='<li class="muted" style="border:none;box-shadow:none;padding:0">Nada aqui por enquanto.</li>';}else items.forEach(function(t){ul.appendChild(boardCard(t));});});
+}
+function renderDrive(){
+ var q=$("driveSearch").value.trim().toLowerCase();var g=$("driveGrid");g.innerHTML="";
+ var vis=DRIVE_SUBS.filter(function(s){return !q||s.name.toLowerCase().indexOf(q)>=0||s.desc.toLowerCase().indexOf(q)>=0;});
+ vis.forEach(function(s,i){var a=document.createElement("a");a.className="drive-card";a.href=s.url;a.target="_blank";a.rel="noreferrer";a.setAttribute("aria-label","Abrir a pasta "+s.name+" no Google Drive");
+  a.innerHTML='<span class="folder-ic" style="background:'+(i%2===0?"var(--accent)":"var(--accent-2)")+'">📁</span><span style="min-width:0"><span style="font-weight:800;display:block">'+esc(s.name)+' <span style="color:var(--accent)">↗</span></span><span class="muted" style="display:block;font-size:.88rem">'+esc(s.desc)+'</span><span style="font-size:.78rem;font-weight:800;color:var(--accent)">Abrir pasta →</span></span>';g.appendChild(a);});
+ var e=$("driveEmpty");if(!vis.length){e.style.display="block";e.textContent='Nenhuma pasta encontrada para “'+$("driveSearch").value+'”.';}else e.style.display="none";
+}
+$("driveSearch").addEventListener("input",renderDrive);
+/* RBTC checklist */
+function renderRbtc(){
+ var w=$("rbtcChecklist");w.innerHTML="";
+ RBTC_CHECK.forEach(function(item,i){var lab=document.createElement("label");lab.className="checkline";var checked=!!state.rbtc[i];
+  lab.innerHTML='<input type="checkbox" '+(checked?"checked":"")+'><span class="'+(checked?"done-title":"")+'">'+esc(item)+"</span>";
+  lab.querySelector("input").addEventListener("change",function(ev){state.rbtc[i]=ev.target.checked;save();renderRbtc();});w.appendChild(lab);});
+}
+/* Venues */
+var VENUE_LABEL={revista:"Revista",evento:"Evento",producao:"Produção"};
+var VENUE_PLURAL={revista:"Outras revistas",evento:"Outros eventos",producao:"Outras produções"};
+var VENUE_DATE={revista:"Prazo de submissão",evento:"Data do evento",producao:"Prazo"};
+var editingVenueId=null;
+function venueFormHTML(v){
+ return '<form class="card" data-vform><div class="grid2"><div class="field"><label>Tipo</label><select name="kind"><option value="revista">Revista</option><option value="evento">Evento</option><option value="producao">Produção</option></select></div><div class="field"><label>Data / prazo (opcional)</label><input name="date" type="date" value="'+esc(v?v.date||"":"")+'"></div></div>'
+ +'<div class="field mt"><label>Nome</label><input name="name" value="'+esc(v?v.name:"")+'" placeholder="Ex.: Psicologia: Ciência e Profissão"></div>'
+ +'<div class="field mt"><label>Regras e observações (opcional)</label><textarea name="details" rows="4" placeholder="Tipos aceitos, páginas, formatação, onde submeter, situação atual…">'+esc(v?v.details:"")+'</textarea></div>'
+ +'<div class="field mt"><label>Link (opcional)</label><input name="link" type="url" value="'+esc(v?v.link||"":"")+'" placeholder="https://…"></div><p class="error" data-err></p>'
+ +'<div style="display:flex;gap:8px;flex-wrap:wrap" class="mt"><button class="btn" type="submit">'+(v?"Salvar alterações":"Cadastrar")+'</button><button class="btn ghost" type="button" data-cancel>Cancelar</button>'+(v?'<button class="btn danger" type="button" data-del style="margin-left:auto">Excluir</button>':"")+"</div></form>";
+}
+function wireVenueForm(wrap,v){
+ var f=wrap.querySelector("form");if(!f)return;if(v)f.querySelector('[name="kind"]').value=v.kind;
+ f.querySelector("[data-cancel]").addEventListener("click",function(){wrap.innerHTML="";if(wrap.id==="venueFormWrap")wrap.style.display="none";editingVenueId=null;});
+ var del=f.querySelector("[data-del]");if(del)del.addEventListener("click",function(){state.venues=state.venues.filter(function(x){return x.id!==v.id});save();wrap.innerHTML="";editingVenueId=null;renderAll();});
+ f.addEventListener("submit",function(e){e.preventDefault();var name=f.querySelector('[name="name"]').value.trim();if(!name){f.querySelector("[data-err]").textContent="Dê um nome ao cadastro.";return;}var link=f.querySelector('[name="link"]').value.trim();if(link&&!/^https?:\/\//i.test(link)){f.querySelector("[data-err]").textContent="O link precisa começar com http:// ou https://";return;}
+  var p={kind:f.querySelector('[name="kind"]').value,name:name,details:f.querySelector('[name="details"]').value.trim(),link:link||null,date:f.querySelector('[name="date"]').value||null};
+  if(v){v.kind=p.kind;v.name=p.name;v.details=p.details;v.link=p.link;v.date=p.date;}else state.venues.unshift({id:nid(),kind:p.kind,name:p.name,details:p.details,link:p.link,date:p.date,createdAt:new Date().toISOString()});
+  save();wrap.innerHTML="";if(wrap.id==="venueFormWrap")wrap.style.display="none";editingVenueId=null;renderAll();});
+}
+$("toggleVenueForm").addEventListener("click",function(){var w=$("venueFormWrap");if(w.style.display==="none"||!w.innerHTML){w.style.display="block";w.innerHTML=venueFormHTML(null);wireVenueForm(w,null);}else{w.style.display="none";w.innerHTML="";}});
+function renderVenues(){
+ var w=$("venueGroups");w.innerHTML="";var today=todayStr();
+ ["revista","evento","producao"].forEach(function(kind){var items=state.venues.filter(function(v){return v.kind===kind});
+  var sec=document.createElement("div");sec.className="mt";
+  sec.innerHTML='<h4 style="margin:0 0 6px;font-size:.92rem">'+(kind==="revista"?"📖":kind==="evento"?"📅":"📄")+" "+VENUE_PLURAL[kind]+' <span class="small">('+items.length+")</span></h4>";
+  if(!items.length)sec.innerHTML+='<p class="small">Nada cadastrado aqui ainda.</p>';
+  var ul=document.createElement("ul");ul.className="clean";
+  items.forEach(function(v){var li=document.createElement("li");li.className="venue";var over=v.date&&v.date<today;
+   li.innerHTML='<div style="display:flex;gap:8px;align-items:flex-start"><p style="flex:1;margin:0;font-weight:800">'+esc(v.name)+'</p><button type="button" class="btn ghost small">✏ Editar</button></div>'
+    +(v.date?'<p style="margin:4px 0 0;font-size:.8rem;font-weight:700;color:'+(over?"var(--urgent)":"var(--dim)")+'">'+VENUE_DATE[v.kind]+": "+fmtDate(v.date)+(over?" · já passou":"")+"</p>":"")
+    +(v.details?'<p class="muted" style="white-space:pre-wrap;margin:4px 0 0">'+esc(v.details)+"</p>":"")
+    +(v.link?'<a href="'+esc(v.link)+'" target="_blank" rel="noreferrer" style="display:inline-block;margin-top:6px;font-weight:700;word-break:break-all">'+esc(v.link)+" ↗</a>":"");
+   li.querySelector("button").addEventListener("click",function(){editingVenueId=v.id;var ew=$("venueEditWrap");ew.innerHTML=venueFormHTML(v);wireVenueForm(ew,v);ew.scrollIntoView({behavior:"smooth",block:"center"});});
+   ul.appendChild(li);});
+  sec.appendChild(ul);w.appendChild(sec);});
+}
+function renderMembers(){
+ var ul=$("memberList");ul.innerHTML="";
+ MEMBERS.forEach(function(m){var abertas=state.tasks.filter(function(t){return t.assigneeId===m.id&&t.status!=="concluida"}).length;var li=document.createElement("li");li.className="task";li.style.alignItems="center";
+  li.innerHTML=avatar(m)+'<div style="flex:1;min-width:0"><p style="margin:0;font-weight:800">'+esc(m.name)+' <span class="pill" style="background:'+m.color+'22;color:'+m.color+'">'+(abertas===0?"sem pendências abertas":abertas+" pendência"+(abertas>1?"s":"")+" aberta"+(abertas>1?"s":""))+"</span></p>"+(m.proxy?'<p class="small" style="margin:0">✉ Não usa a interface — o grupo registra por ele</p>':"")+"</div>";ul.appendChild(li);});
+}
+/* export / import */
+$("exportBtn").addEventListener("click",function(){var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="grupo-de-mestrado-dados.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);});
+$("importFile").addEventListener("change",function(){var f=$("importFile").files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&d.tasks&&d.notes){state=d;save();renderAll();}}catch(e){}};r.readAsText(f);$("importFile").value="";});
+
+/* ---------- Helpers Íris & Otto ---------- */
+var speaker="iris",irisIdx=0,ottoIdx=0;
+function irisLines(){var f=state.tasks.filter(function(t){return t.status==="pendente"}).length,a=state.tasks.filter(function(t){return t.status==="em_andamento"}).length,d=state.tasks.filter(function(t){return t.status==="concluida"}).length;var today=todayStr();var atr=state.tasks.filter(function(t){return t.status!=="concluida"&&t.dueDate&&t.dueDate<today}).sort(function(x,y){return x.dueDate<y.dueDate?-1:1});var lines=[];
+ if(state.tasks.length===0)lines.push("Oi, eu sou a Íris! Ainda não há pendências por aqui — quando o grupo lançar a primeira, eu conto o quadro para vocês.");
+ else lines.push("Oi, eu sou a Íris! O quadro está assim: "+f+" "+(f===1?"pendência para fazer":"pendências para fazer")+", "+a+" em andamento e "+d+" já "+(d===1?"feita":"feitas")+".");
+ if(atr.length)lines.push("De olho: "+atr.length+" "+(atr.length===1?"pendência atrasada":"pendências atrasadas")+" — a mais antiga é “"+atr[0].title+"”, de "+fmtDate(atr[0].dueDate)+".");
+ else if(state.tasks.length>0)lines.push("Nenhuma pendência atrasada. O grupo está em dia!");
+ if(state.notes.length===0)lines.push("O mural está vazio por enquanto. Recado que vira trabalho pode virar pendência com um toque, lá na aba Mural.");
+ else lines.push("O mural tem "+state.notes.length+" "+(state.notes.length===1?"nota":"notas")+". Se alguma virar trabalho, dá para transformar em pendência com um toque, lá na aba Mural.");
+ return lines;}
+function ottoLines(){var today=todayStr();var lines=[];var cp=state.tasks.filter(function(t){return t.status!=="concluida"&&t.dueDate}).sort(function(a,b){return a.dueDate<b.dueDate?-1:1});var pp=cp[0];
+ if(pp)lines.push("Eu sou o Otto, de olho nos prazos! O próximo é “"+pp.title+"” — "+fmtDate(pp.dueDate)+".");else lines.push("Eu sou o Otto! Nenhum prazo marcado nas pendências abertas por enquanto.");
+ var ev=state.events.filter(function(e){return e.date>=today}).sort(function(a,b){return a.date<b.date?-1:1})[0];
+ if(ev)lines.push("Próximo compromisso: “"+ev.title+"” em "+fmtDate(ev.date)+(ev.time?", às "+ev.time:"")+".");else lines.push("Nenhum compromisso próximo no calendário.");
+ var cv=state.venues.filter(function(v){return v.date&&v.date>=today}).sort(function(a,b){return a.date<b.date?-1:1})[0];
+ if(cv)lines.push("Nos cadastros do painel: "+VENUE_DATE[cv.kind].toLowerCase()+" de “"+cv.name+"” em "+fmtDate(cv.date)+".");
+ else if(state.venues.length>0)lines.push("Os cadastros do painel não têm nenhuma data futura marcada.");
+ else lines.push("Nenhuma revista, evento ou produção cadastrada ainda — quando cadastrarem aqui embaixo, eu fico de olho nas datas.");
+ lines.push("Dica da RBTC: resumo de 150 a 200 palavras, com 3 palavras-chave — e, se vier parecer pedindo ajustes, são 15 dias para devolver a reformulação.");
+ return lines;}
+function renderSpeech(){var lines=speaker==="iris"?irisLines():ottoLines();var idx=speaker==="iris"?irisIdx:ottoIdx;var line=lines.length?lines[idx%lines.length]:"";
+ $("speechText").innerHTML="<strong style='color:"+(speaker==="iris"?"#2f7d4f":"#c2571b")+"'>"+(speaker==="iris"?"Íris: ":"Otto: ")+"</strong>"+esc(line);
+ $("chatTitle").textContent="Conversar com "+(speaker==="iris"?"a Íris":"o Otto");
+ $("chatInput").placeholder=speaker==="iris"?"Ex.: O que ainda falta fazer?":"Ex.: Qual é o próximo prazo?";}
+$("talkIris").addEventListener("click",function(){if(speaker==="iris")irisIdx++;else speaker="iris";renderSpeech();});
+$("talkOtto").addEventListener("click",function(){if(speaker==="otto")ottoIdx++;else speaker="otto";renderSpeech();});
+function helperAnswer(q){
+ var s=q.toLowerCase();var today=todayStr();
+ var open=state.tasks.filter(function(t){return t.status!=="concluida"});
+ var pend=state.tasks.filter(function(t){return t.status==="pendente"});
+ var and=state.tasks.filter(function(t){return t.status==="em_andamento"});
+ var done=state.tasks.filter(function(t){return t.status==="concluida"});
+ var list=function(arr){return arr.map(function(t){return "• "+t.title+(t.dueDate?" (prazo "+fmtDate(t.dueDate)+")":"")}).join("\n")};
+ if(/prazo|quando|venc|data|calend/.test(s)){
+   var cp=open.filter(function(t){return t.dueDate}).sort(function(a,b){return a.dueDate<b.dueDate?-1:1});
+   var ev=state.events.filter(function(e){return e.date>=today}).sort(function(a,b){return a.date<b.date?-1:1});
+   var out=[];
+   if(cp.length)out.push("Próximos prazos:\n"+list(cp.slice(0,5)));else out.push("Não há prazos marcados nas pendências abertas.");
+   if(ev.length)out.push("Próximos compromissos:\n"+ev.slice(0,3).map(function(e){return "• "+e.title+" — "+fmtDate(e.date)+(e.time?" às "+e.time:"")}).join("\n"));
+   return out.join("\n");}
+ if(/falta|pendente|fazer|quadro|andamento|feito|conclu/.test(s)){
+   var out="Quadro do grupo:\nAinda falta fazer: "+pend.length+(pend.length?"\n"+list(pend):"")+"\nEm andamento: "+and.length+(and.length?"\n"+list(and):"")+"\nJá foi feito: "+done.length+(done.length?"\n"+list(done):"");
+   return out;}
+ if(/atras/.test(s)){var atr=open.filter(function(t){return t.dueDate&&t.dueDate<today});return atr.length?("Há "+atr.length+" pendência(s) atrasada(s):\n"+list(atr)):"Nenhuma pendência atrasada. O grupo está em dia!";}
+ if(/rbtc|revista|resumo|submiss|submeter/.test(s))return "Regras rápidas da RBTC: resumo em português de 150 a 200 palavras com 3 palavras-chave (DeCS); abstract em inglês com keywords do MeSH; relatos de pesquisa e revisões têm 15 a 25 páginas; formatação A4, Times New Roman 12, espaço duplo; referências em APA. Se vier parecer pedindo ajustes, são 15 dias para devolver a reformulação. O checklist completo está aqui no Painel.";
+ if(/mural|nota|recado/.test(s))return state.notes.length?("O mural tem "+state.notes.length+" nota(s). A mais recente é: “"+state.notes[0].body+"”"):"O mural está vazio por enquanto. Publique a primeira nota na aba Mural!";
+ if(/drive|pasta|arquivo/.test(s))return "As pastas do grupo estão aqui no Painel, na seção Pastas do Drive: a pasta principal “1 - Grupo de Trabalho - Aparecido da Silva” e as subpastas RBTC, Livro 101, CYBERCONDRIA, SAGE BRAIN INA MAKING, Comemorativo 10 da Coleção de Cognição Social e Aparecido Livros — cada uma abre direto no Google Drive.";
+ if(/oi|olá|ola|bom dia|boa tarde/.test(s))return speaker==="iris"?"Oi! Eu sou a Íris. Pergunte o que ainda falta fazer, ou toque em mim para ouvir o resumo do quadro.":"Oi! Eu sou o Otto. Pergunte qual é o próximo prazo, ou toque em mim para ouvir minhas dicas.";
+ return speaker==="iris"?"Posso te contar o quadro do grupo: pergunte “o que ainda falta fazer?”, “tem algo atrasado?” ou “como está o mural?”. Para prazos, o Otto é o especialista — toque nele ali em cima.":"Posso te contar os prazos: pergunte “qual é o próximo prazo?” ou “o que tem no calendário?”. Para o quadro de pendências, a Íris é a especialista — toque nela ali em cima.";
+}
+$("chatForm").addEventListener("submit",function(e){e.preventDefault();var v=$("chatInput").value.trim();if(!v)return;$("chatInput").value="";
+ var log=$("chatLog");
+ var u=document.createElement("p");u.className="bubble user";u.textContent=v;log.appendChild(u);
+ var h=document.createElement("p");h.className="bubble helper";var strong=document.createElement("strong");strong.style.color=speaker==="iris"?"#2f7d4f":"#c2571b";strong.textContent=speaker==="iris"?"Íris: ":"Otto: ";h.appendChild(strong);h.appendChild(document.createTextNode(helperAnswer(v)));log.appendChild(h);
+ log.scrollTop=log.scrollHeight;});
+
+function renderAll(){renderTasks();renderMural();renderCal();renderActivity();renderBoard();renderDrive();renderRbtc();renderVenues();renderMembers();renderSpeech();}
+renderAll();
+initSupabase();
+})();
+</script>
+</body>
+</html>
