@@ -120,7 +120,8 @@ select{max-width:100%}
 /* decorações em pixel art — poucas, grandes, uma cena por área */
 .deco{image-rendering:pixelated;border-radius:14px;box-shadow:0 2px 8px rgba(36,51,36,.12);background:#f3f7f1}
 .deco-head{height:108px;width:auto}
-.deco-banner{width:100%;height:190px;object-fit:cover;object-position:center 35%;display:block;margin:20px 0 28px}
+.deco-banner{display:none}
+@media (max-width:700px){.deco-banner{width:100%;height:190px;object-fit:cover;object-position:center 35%;display:block;margin:20px 0 28px}}
 .deco-pet{height:96px;width:auto}
 .deco-garden{height:132px;width:auto;max-width:46%}
 .garden-strip{display:flex;align-items:flex-end;justify-content:center;gap:36px;background:#e6f2df;border-radius:18px;padding:28px 20px 14px;margin:24px 0 12px}
