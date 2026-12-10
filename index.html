@@ -218,7 +218,7 @@ img{max-width:100%}
       <p class="small" id="proxyHint" style="display:none;margin-top:4px">✉ O Prof. Aparecido não usa esta interface, registre aqui o que ele mandou por e-mail, na cor dele.</p></div>
       <div class="field mt"><label for="noteBody">Nota</label><textarea id="noteBody" rows="3" placeholder="Ex.: O professor aprovou o ensaio e autorizou a submissão à RBTC."></textarea></div>
       <div class="field mt"><label for="noteFile">Anexar arquivo (opcional)</label><input type="file" id="noteFile" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,.docx">
-      <p class="small">Imagem, PDF, texto ou .docx, até 2 MB. A nota vai para o Supabase e aparece para o grupo todo; o arquivo anexo fica salvo neste navegador, junto da nota.</p></div>
+      <p class="small">Imagem, PDF, texto ou .docx, até 10 MB. A nota e o arquivo ficam gravados no Supabase e aparecem para o grupo todo.</p></div>
       <p class="error" id="noteError" role="alert"></p>
       <button class="btn mt" type="submit">Publicar no mural</button>
     </form>
@@ -359,7 +359,10 @@ img{max-width:100%}
         <label class="btn ghost small" for="importFile" style="cursor:pointer">⬆ Restaurar dados (JSON)</label>
         <input type="file" id="importFile" accept="application/json" style="display:none">
       </div>
-      <p class="small">Pendências, notas do mural e compromissos são compartilhados pelo Supabase: o que uma pessoa lança, o grupo todo vê. O JSON abaixo serve de cópia de segurança e também guarda o que fica só neste navegador (cadastros, registros de e-mail, anexos e checklist da RBTC). Nome, cor e memo das pessoas também ficam salvos neste navegador e no backup JSON.</p>
+      <p class="small" style="margin-top:12px"><strong id="sbStatus">🔌 Conectando ao Supabase…</strong><br><span id="sbDetail"></span></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" id="trashBtn" type="button">🗑️ Ver lixeira</button><button class="btn ghost small" id="sbRefresh" type="button">↻ Atualizar agora</button></div>
+      <ul class="clean mt" id="trashList" style="display:none"></ul>
+      <p class="small">Tudo o que o grupo lança fica gravado no Supabase até alguém excluir, e o que é excluído vai para a lixeira, de onde dá para restaurar. O JSON é só uma cópia de segurança extra.</p>
       </div>
     </div>
     <p class="small" style="text-align:center">Os mascotes do grupo estão descansando perto da árvore, na aba Pendências 🐾</p>
@@ -423,11 +426,13 @@ var MEMBERS=[
  {id:3,name:"Tati",color:"#be185d",proxy:false,memo:""},
  {id:4,name:"Prof. Aparecido (José Aparecido da Silva)",color:"#7c3aed",proxy:true,memo:"Não usa a interface, o grupo registra por ele"}
 ];
+var DEFAULT_MEMBERS={};
 function cloneMember(m){return {id:m.id,name:m.name,color:m.color,proxy:!!m.proxy,memo:m.memo||"",hideAnimations:!!m.hideAnimations};}
 function syncMembers(){
  if(state.members&&Array.isArray(state.members)&&state.members.length){MEMBERS=state.members;MEMBERS.forEach(function(m){if(m.memo==null)m.memo="";if(!m.color)m.color="#68766a";m.hideAnimations=!!m.hideAnimations;});}
  else{state.members=MEMBERS.map(cloneMember);MEMBERS=state.members;}
 }
+MEMBERS.forEach(function(m){DEFAULT_MEMBERS[m.id]=JSON.stringify(cloneMember(m));});
 var STATUS_LABEL={pendente:"Pendente",em_andamento:"Em andamento",concluida:"Concluída"};
 var STATUS_ORDER=["pendente","em_andamento","concluida"];
 var RBTC_CHECK=[
@@ -466,101 +471,179 @@ try{var raw=localStorage.getItem(KEY); state=raw?JSON.parse(raw):seed(); if(!sta
 syncMembers();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} scheduleSync();}
 
-/* ---------- Supabase (projeto estudoscoletivos) ---------- */
-/* Para a versão publicada no GitHub Pages já entrar conectada, cole a
-   publishable key do projeto entre as aspas de SUPABASE_KEY. */
+/* ---------- Supabase (projeto estudoscoletivos) ----------
+   Tudo o que o grupo lança fica na tabela grupo_itens (uma linha por item)
+   e os anexos ficam na pasta privada "anexos". Excluir no site só manda o
+   item para a lixeira (apagado_em); o banco não aceita apagar de vez, e
+   cada edição guarda a versão anterior em grupo_itens_historico. */
 var SUPABASE_URL="https://oyfsuomlbztowecguiym.supabase.co";
-var SUPABASE_KEY="";/* Chave NÃO fica no código: cada navegador cola a chave uma vez na caixinha do site (fica só no localStorage daquele aparelho). */
-var SB_KEY_STORE="grupo-mestrado-sbkey";
-function sbKey(){if(SUPABASE_KEY)return SUPABASE_KEY;try{return localStorage.getItem(SB_KEY_STORE)||"";}catch(e){return "";}}
+var SUPABASE_KEY="sb_publishable_uLEF4Mbvo2LO84I8L-4MJQ_KpllZJRG";/* chave publicável: feita para ficar no site; quem protege os dados são as regras do banco */
+var SB_TABLE="grupo_itens",SB_BUCKET="anexos";
+var SYNC_KEY=KEY+"-sincronizado";
+var COLS=["tasks","notes","events","venues","emails","attachments","members"];
+var NEWEST_FIRST={tasks:1,notes:1,venues:1,emails:1,attachments:1};
+var SINGLES=["rbtc","rbtcInfo"];
 var sbLoaded=false,sbSyncing=false,sbPending=false,sbTimer=null,sbLastError="";
-var sbKnown={tasks:{},notes:{},events:{}};
-function sbHeaders(){var k=sbKey();return {"apikey":k,"Authorization":"Bearer "+k,"Content-Type":"application/json"};}
+var neverSynced=true,lastSynced={};
+try{var _ls=localStorage.getItem(SYNC_KEY);if(_ls){lastSynced=JSON.parse(_ls)||{};neverSynced=false;}}catch(e){lastSynced={};}
+function saveSyncMap(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(lastSynced));}catch(e){}}
+function sbHeaders(extra){var h={"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY};if(extra)for(var k in extra)h[k]=extra[k];return h;}
 function sbSetStatus(main,detail){var s=$("sbStatus");if(s)s.textContent=main;if(detail!=null){var d=$("sbDetail");if(d)d.innerHTML=detail;}}
-function sbShowKeyBox(show){var b=$("sbKeyBox");if(b)b.style.display=show?"block":"none";}
 function sbReq(method,path,body,extra){
- var h=sbHeaders();if(extra)for(var k in extra)h[k]=extra[k];
- var opt={method:method,headers:h};if(body!=null)opt.body=JSON.stringify(body);
+ var h=sbHeaders(extra);var opt={method:method,headers:h};
+ if(body!=null){h["Content-Type"]="application/json";opt.body=JSON.stringify(body);}
  return fetch(SUPABASE_URL+"/rest/v1/"+path,opt).then(function(r){
   if(!r.ok)return r.text().then(function(t){throw new Error("Supabase "+r.status+": "+t.slice(0,180));});
-  return r.status===204?null:r.json().catch(function(){return null;});});
+  return r.status===204||r.status===201?r.text().then(function(t){try{return t?JSON.parse(t):null;}catch(e){return null;}}):r.json().catch(function(){return null;});});
 }
-function mapTaskDb(r){return {id:r.id,_sb:true,title:r.title||"",details:r.details||"",status:r.status||"pendente",assigneeId:r.assignee_id!=null?Number(r.assignee_id):null,dueDate:r.due_date||null,createdAt:r.created_at||new Date().toISOString()};}
-function mapNoteDb(r){return {id:r.id,_sb:true,authorId:r.author_id!=null?Number(r.author_id):null,body:r.body||"",createdAt:r.created_at||new Date().toISOString()};}
-function mapEventDb(r){return {id:r.id,_sb:true,title:r.title||"",date:r.date,time:r.time||null,notes:r.notes||"",memberId:r.member_id!=null?Number(r.member_id):null,createdAt:r.created_at||new Date().toISOString()};}
-function taskToDb(t){return {title:t.title,details:t.details||"",status:t.status,assignee_id:t.assigneeId!=null?t.assigneeId:null,due_date:t.dueDate||null};}
-function noteToDb(n){return {author_id:n.authorId!=null?n.authorId:null,body:n.body};}
-function eventToDb(e){return {title:e.title,date:e.date,time:e.time||null,notes:e.notes||"",member_id:e.memberId!=null?e.memberId:null};}
-var SB_TABLES=[
- {name:"tasks",rows:function(){return state.tasks;},set:function(v){state.tasks=v;},fromDb:mapTaskDb,toDb:taskToDb},
- {name:"notes",rows:function(){return state.notes;},set:function(v){state.notes=v;},fromDb:mapNoteDb,toDb:noteToDb},
- {name:"events",rows:function(){return state.events;},set:function(v){state.events=v;},fromDb:mapEventDb,toDb:eventToDb}
-];
-function loadShared(){
- if(!sbKey()){sbShowKeyBox(true);sbSetStatus("⚠️ Supabase ainda não conectado, mostrando os dados deste navegador","Enquanto a chave não é colada no campo deste cartão, tudo continua funcionando e fica salvo só neste navegador.");return Promise.resolve(false);}
- sbShowKeyBox(false);sbSetStatus("🔌 Conectando ao Supabase…");
- return Promise.all(SB_TABLES.map(function(t){return sbReq("GET",t.name+"?select=*&order=created_at.desc");})).then(function(res){
-  SB_TABLES.forEach(function(t,i){var rows=(res[i]||[]).map(t.fromDb);t.set(rows);var known={};rows.forEach(function(r){known[String(r.id)]=true;});sbKnown[t.name]=known;});
-  sbLoaded=true;sbLastError="";
-  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
-  sbSetStatus("🟢 Conectado ao Supabase, dados compartilhados com o grupo","Projeto <strong>estudoscoletivos</strong> · tabelas <strong>tasks</strong>, <strong>notes</strong> e <strong>events</strong>. Atualiza sozinho a cada 45 segundos.");
-  renderAll();return true;
- }).catch(function(err){sbLastError=String(err&&err.message||err);sbSetStatus("🔴 Não consegui ler o Supabase, mostrando os dados deste navegador","Erro: "+esc(sbLastError)+" · Confira a chave e toque em “Atualizar”.");return false;});
+function cleanRow(r){var o={};for(var k in r){if(k==="dataUrl"||k==="_sb")continue;o[k]=r[k];}return o;}
+function localRows(){
+ var m={};
+ COLS.forEach(function(c){(state[c]||[]).forEach(function(r){if(!r||r.id==null)return;if(c==="attachments"&&!r.path)return;/* o anexo só entra depois que o arquivo subiu */m[c+"-"+r.id]={colecao:c,dados:cleanRow(r)};});});
+ SINGLES.forEach(function(s){if(state[s]!=null)m["config-"+s]={colecao:"config",dados:{chave:s,valor:state[s]}};});
+ return m;
 }
-function syncTable(t){
- return sbReq("GET",t.name+"?select=id").then(function(remote){
-  var remoteIds={};(remote||[]).forEach(function(r){remoteIds[String(r.id)]=true;});
-  var local=t.rows();var chain=Promise.resolve();var keep={};
-  local.forEach(function(row){
-   chain=chain.then(function(){
-    if(row._sb&&row.id!=null&&remoteIds[String(row.id)]){keep[String(row.id)]=true;return sbReq("PATCH",t.name+"?id=eq."+encodeURIComponent(row.id),t.toDb(row));}
-    return sbReq("POST",t.name,t.toDb(row),{"Prefer":"return=representation"}).then(function(created){
-     var nr=created&&created[0];if(nr){row.id=nr.id;row._sb=true;if(nr.created_at)row.createdAt=nr.created_at;keep[String(nr.id)]=true;}
-    }).catch(function(){/* tenta de novo na próxima sincronização */});
-   });
+function safeName(n){return String(n||"arquivo").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9._-]+/g,"_").slice(-80)||"arquivo";}
+function uploadPending(){
+ var pend=(state.attachments||[]).filter(function(a){return !a.path&&a.dataUrl;});
+ var chain=Promise.resolve();
+ pend.forEach(function(a){chain=chain.then(function(){
+  return fetch(a.dataUrl).then(function(r){return r.blob();}).then(function(blob){
+   var path=a.id+"/"+safeName(a.filename);
+   return fetch(SUPABASE_URL+"/storage/v1/object/"+SB_BUCKET+"/"+path,{method:"POST",headers:sbHeaders({"Content-Type":a.mimeType||"application/octet-stream","x-upsert":"false"}),body:blob}).then(function(r){
+    if(r.ok)return;
+    return r.text().then(function(t){if(!/Duplicate|already exists/i.test(t))throw new Error("Anexo "+r.status+": "+t.slice(0,140));});
+   }).then(function(){a.path=path;delete a.dataUrl;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}});
   });
-  return chain.then(function(){
-   /* Só apaga no servidor o que esta página já conhecia e foi excluído aqui,
-      lançamentos novos de outra pessoa do grupo nunca são apagados. */
-   var dels=(remote||[]).filter(function(r){return !keep[String(r.id)]&&sbKnown[t.name][String(r.id)];});
-   var dc=Promise.resolve();
-   dels.forEach(function(r){dc=dc.then(function(){return sbReq("DELETE",t.name+"?id=eq."+encodeURIComponent(r.id));});});
-   return dc.then(function(){var nk={};Object.keys(keep).forEach(function(k){nk[k]=true;});(remote||[]).forEach(function(r){if(!keep[String(r.id)]&&!sbKnown[t.name][String(r.id)])nk[String(r.id)]=true;});sbKnown[t.name]=nk;});
-  });
+ });});
+ return chain;
+}
+function pushChanges(){
+ return uploadPending().then(function(){
+  var cur=localRows(),ups=[],dels=[];
+  Object.keys(cur).forEach(function(id){if(lastSynced[id]!==JSON.stringify(cur[id].dados))ups.push({id:id,colecao:cur[id].colecao,dados:cur[id].dados,apagado_em:null});});
+  Object.keys(lastSynced).forEach(function(id){if(!cur[id])dels.push(id);});
+  var p=Promise.resolve();
+  if(ups.length)p=p.then(function(){return sbReq("POST",SB_TABLE,ups,{"Prefer":"resolution=merge-duplicates,return=minimal"});}).then(function(){ups.forEach(function(u){lastSynced[u.id]=JSON.stringify(u.dados);});saveSyncMap();});
+  if(dels.length)p=p.then(function(){var list=dels.map(function(d){return '"'+String(d).replace(/"/g,"")+'"';}).join(",");
+   return sbReq("PATCH",SB_TABLE+"?id=in.("+encodeURIComponent(list)+")",{apagado_em:new Date().toISOString()},{"Prefer":"return=minimal"});}).then(function(){dels.forEach(function(d){delete lastSynced[d];});saveSyncMap();});
+  return p;
  });
 }
+function sameIgnoringDates(a,b){var x=cleanRow(a),y=cleanRow(b);delete x.createdAt;delete y.createdAt;return JSON.stringify(x)===JSON.stringify(y);}
+/* Junta o que está no banco com o que este navegador ainda não enviou. */
+function mergeServer(rows){
+ var server={},order=[];(rows||[]).forEach(function(r){server[r.id]=r;order.push(r.id);});
+ var next={};COLS.forEach(function(c){next[c]=[];});
+ var pendingAtt=(state.attachments||[]).filter(function(a){return !a.path&&a.dataUrl;});
+ var remap={notes:{}},wasNever=neverSynced;
+ /* 1) o que só existe aqui (ou foi editado aqui e ainda não subiu) */
+ var localNew={};COLS.forEach(function(c){localNew[c]=[];});
+ COLS.forEach(function(c){(state[c]||[]).forEach(function(r){
+  if(!r||r.id==null)return;if(c==="attachments"&&!r.path)return;
+  var id=c+"-"+r.id,s=JSON.stringify(cleanRow(r)),srv=server[id];
+  if(neverSynced){
+   if(!raw)return;/* navegador novo: não sobe o exemplo, vale o banco */
+   if(!srv){localNew[c].push(r);return;}
+   if(c==="members"){if(DEFAULT_MEMBERS[srv.dados.id]===JSON.stringify(cloneMember(srv.dados)))server[id]={id:id,colecao:c,dados:cleanRow(r)};return;}/* banco com o padrão: vale o daqui */
+   if(sameIgnoringDates(srv.dados,r))return;/* o banco vale */
+   var old=r.id;r.id=nid();if(remap[c])remap[c][old]=r.id;localNew[c].push(r);return;/* mesmo número, item diferente: ganha número novo */
+  }
+  if(lastSynced[id]===s)return;/* sem mudança local: vale o banco */
+  if(srv){server[id]={id:id,colecao:c,dados:cleanRow(r)};return;}/* editado aqui: vale o daqui */
+  if(lastSynced[id]==null)localNew[c].push(r);/* criado aqui, ainda não subiu */
+ });});
+ localNew.attachments.concat(pendingAtt).forEach(function(a){if(remap.notes[a.noteId]!=null)a.noteId=remap.notes[a.noteId];});
+ /* 2) o que foi excluído aqui e ainda não foi para a lixeira do banco */
+ var curIds={};COLS.forEach(function(c){(state[c]||[]).forEach(function(r){if(r&&r.id!=null)curIds[c+"-"+r.id]=1;});});
+ if(!neverSynced)Object.keys(lastSynced).forEach(function(id){if(id.indexOf("config-")!==0&&!curIds[id])delete server[id];});
+ /* 3) monta o estado */
+ var singles={};
+ order.forEach(function(id){var r=server[id];if(!r)return;
+  if(r.colecao==="config"){if(r.dados&&r.dados.chave)singles[r.dados.chave]=r.dados.valor;}
+  else if(next[r.colecao])next[r.colecao].push(r.dados);
+ });
+ COLS.forEach(function(c){if(NEWEST_FIRST[c])next[c].reverse();next[c]=(NEWEST_FIRST[c]?localNew[c].concat(next[c]):next[c].concat(localNew[c]));});
+ next.attachments=pendingAtt.concat(next.attachments);
+ Object.keys(NEWEST_FIRST).forEach(function(c){next[c].sort(function(a,b){var x=a.createdAt||"",y=b.createdAt||"";if(x&&y&&x!==y)return x<y?1:-1;return (Number(b.id)||0)-(Number(a.id)||0);});});
+ next.members.sort(function(a,b){return (Number(a.id)||0)-(Number(b.id)||0);});
+ COLS.forEach(function(c){state[c]=next[c];});
+ var SINGLE_DEFAULT={rbtc:"{}",rbtcInfo:JSON.stringify(DEFAULT_RBTC_INFO)};
+ SINGLES.forEach(function(s){if(singles[s]===undefined)return;var dirty=lastSynced["config-"+s]!=null&&lastSynced["config-"+s]!==JSON.stringify({chave:s,valor:state[s]});
+  if(wasNever&&raw&&JSON.stringify(singles[s])===SINGLE_DEFAULT[s])dirty=true;/* banco com o padrão: vale o daqui */
+  if(!dirty)state[s]=singles[s];});
+ /* 4) o que veio do banco passa a ser a referência deste navegador */
+ (rows||[]).forEach(function(r){var cur=localRows()[r.id];if(cur&&JSON.stringify(cur.dados)===JSON.stringify(r.dados))lastSynced[r.id]=JSON.stringify(r.dados);});
+ neverSynced=false;saveSyncMap();
+}
+function statusOk(){sbSetStatus("🟢 Tudo gravado no Supabase","Pendências, mural, anexos, calendário, e-mails, revistas, pessoas e o cartão da RBTC ficam salvos para o grupo todo. Excluir manda para a lixeira, e dá para restaurar. Atualiza sozinho a cada 45 segundos.");}
+function loadShared(){
+ if(sbSyncing){sbPending=true;return Promise.resolve(false);}
+ sbSyncing=true;if(!sbLoaded)sbSetStatus("🔌 Conectando ao Supabase…");
+ var pre=sbLoaded?pushChanges():Promise.resolve();
+ return pre.then(function(){return sbReq("GET",SB_TABLE+"?select=id,colecao,dados&apagado_em=is.null&order=criado_em.asc&limit=5000");})
+ .then(function(rows){mergeServer(rows);sbLoaded=true;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}renderAll();return pushChanges();})
+ .then(function(){sbLastError="";statusOk();return true;})
+ .catch(function(err){sbLastError=String(err&&err.message||err);sbSetStatus("🔴 Sem conexão com o Supabase agora","O que você lançar fica guardado neste navegador e sobe sozinho quando a conexão voltar. Erro: "+esc(sbLastError));return false;})
+ .then(function(ok){sbSyncing=false;if(sbPending){sbPending=false;syncShared();}return ok;});
+}
 function syncShared(){
- if(!sbKey()||!sbLoaded)return;
+ if(!sbLoaded){loadShared();return;}
  if(sbSyncing){sbPending=true;return;}
- sbSyncing=true;
- var chain=Promise.resolve();
- SB_TABLES.forEach(function(t){chain=chain.then(function(){return syncTable(t);});});
- chain.then(function(){sbLastError="";sbSetStatus("🟢 Conectado ao Supabase, dados compartilhados com o grupo","Projeto <strong>estudoscoletivos</strong> · tabelas <strong>tasks</strong>, <strong>notes</strong> e <strong>events</strong>. Atualiza sozinho a cada 45 segundos.");try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} renderAll();})
- .catch(function(err){sbLastError=String(err&&err.message||err);sbSetStatus("🔴 Erro ao salvar no Supabase, suas alterações estão guardadas neste navegador","Erro: "+esc(sbLastError));})
+ sbSyncing=true;sbSetStatus("💾 Salvando…");
+ pushChanges().then(function(){sbLastError="";statusOk();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}renderAll();})
+ .catch(function(err){sbLastError=String(err&&err.message||err);sbSetStatus("🔴 Ainda não consegui salvar no Supabase","Está guardado neste navegador e tento de novo sozinho. Erro: "+esc(sbLastError));setTimeout(syncShared,20000);})
  .then(function(){sbSyncing=false;if(sbPending){sbPending=false;syncShared();}});
 }
-function scheduleSync(){if(!sbKey()||!sbLoaded)return;if(sbTimer)clearTimeout(sbTimer);sbTimer=setTimeout(syncShared,900);}
+function scheduleSync(){if(sbTimer)clearTimeout(sbTimer);sbTimer=setTimeout(syncShared,700);}
 function sbBusyEditing(){
  if(document.querySelector("[data-taskform],[data-vform],[data-mform],[data-rbtcform],#eventForm"))return true;
  var nb=$("noteBody");if(nb&&nb.value.trim())return true;
  var em=$("emailModal");if(em&&em.style.display!=="none")return true;
  return false;
 }
-function initSupabase(){
- var saveBtn=$("sbKeySave");
- if(saveBtn)saveBtn.addEventListener("click",function(){
-  var v=$("sbKeyInput").value.trim();
-  if(!v){$("sbKeyError").textContent="Cole a chave antes de conectar.";return;}
-  $("sbKeyError").textContent="";
-  try{localStorage.setItem(SB_KEY_STORE,v);}catch(e){}
-  SUPABASE_KEY=v;sbLoaded=false;loadShared();
- });
- var ref=$("sbRefresh");
- if(ref)ref.addEventListener("click",function(){sbLoaded=false;loadShared();});
- loadShared();
- setInterval(function(){if(sbKey()&&sbLoaded&&!sbSyncing&&!sbBusyEditing())loadShared();},45000);
+/* anexos: o arquivo fica na pasta privada e é baixado com a chave do site */
+var blobCache={};
+function attBlobUrl(a){
+ if(a.dataUrl)return Promise.resolve(a.dataUrl);
+ if(blobCache[a.path])return Promise.resolve(blobCache[a.path]);
+ return fetch(SUPABASE_URL+"/storage/v1/object/authenticated/"+SB_BUCKET+"/"+a.path.split("/").map(encodeURIComponent).join("/"),{headers:sbHeaders()})
+ .then(function(r){if(!r.ok)throw new Error("arquivo "+r.status);return r.blob();})
+ .then(function(b){var u=URL.createObjectURL(b);blobCache[a.path]=u;return u;});
 }
-function nid(){state.nextId=(state.nextId||100)+1;return state.nextId;}
+function attById(id){for(var i=0;i<state.attachments.length;i++)if(String(state.attachments[i].id)===String(id))return state.attachments[i];return null;}
+function wireAttachments(root){
+ root.querySelectorAll("[data-dl]").forEach(function(b){b.addEventListener("click",function(){var a=attById(b.getAttribute("data-dl"));if(!a)return;b.textContent="Baixando…";
+  attBlobUrl(a).then(function(u){var l=document.createElement("a");l.href=u;l.download=a.filename||"arquivo";document.body.appendChild(l);l.click();l.remove();b.textContent="Baixar";})
+  .catch(function(){b.textContent="Tente de novo";});});});
+ root.querySelectorAll("img[data-attimg]").forEach(function(img){var a=attById(img.getAttribute("data-attimg"));if(a)attBlobUrl(a).then(function(u){img.src=u;}).catch(function(){});});
+}
+/* lixeira */
+var COL_LABEL={tasks:"Pendência",notes:"Nota do mural",events:"Compromisso",venues:"Cadastro",emails:"E-mail registrado",attachments:"Anexo",members:"Pessoa"};
+function itemLabel(d){d=d||{};return d.title||d.name||d.subject||d.filename||(d.body?String(d.body).slice(0,90):"")||"(sem título)";}
+function renderTrash(){
+ var ul=$("trashList");if(!ul)return;ul.style.display="flex";ul.innerHTML='<li class="small">Abrindo a lixeira…</li>';
+ sbReq("GET",SB_TABLE+"?select=id,colecao,dados,apagado_em&apagado_em=not.is.null&colecao=neq.config&order=apagado_em.desc&limit=80").then(function(rows){
+  ul.innerHTML="";if(!rows||!rows.length){ul.innerHTML='<li class="small">A lixeira está vazia.</li>';return;}
+  rows.forEach(function(r){var li=document.createElement("li");li.className="note";
+   li.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><p class="small" style="margin:0">'+esc(COL_LABEL[r.colecao]||r.colecao)+' · excluído em '+fmtWhen(r.apagado_em)+'</p><p style="margin:2px 0 0;font-weight:700">'+esc(itemLabel(r.dados))+'</p></div><button type="button" class="btn ghost small">↩ Restaurar</button></div>';
+   li.querySelector("button").addEventListener("click",function(){var btn=this;btn.disabled=true;btn.textContent="Restaurando…";
+    sbReq("PATCH",SB_TABLE+"?id=eq."+encodeURIComponent(r.id),{apagado_em:null},{"Prefer":"return=minimal"})
+    .then(function(){if(r.colecao==="notes"&&r.dados)return sbReq("PATCH",SB_TABLE+"?colecao=eq.attachments&dados->>noteId=eq."+encodeURIComponent(r.dados.id),{apagado_em:null},{"Prefer":"return=minimal"});})
+    .then(function(){return loadShared();}).then(function(){renderTrash();})
+    .catch(function(){btn.disabled=false;btn.textContent="Tente de novo";});});
+   ul.appendChild(li);});
+ }).catch(function(err){ul.innerHTML='<li class="small">Não consegui abrir a lixeira agora: '+esc(String(err&&err.message||err))+'</li>';});
+}
+function initSupabase(){
+ var ref=$("sbRefresh");if(ref)ref.addEventListener("click",function(){loadShared();});
+ var tb=$("trashBtn");if(tb)tb.addEventListener("click",function(){var ul=$("trashList");if(ul&&ul.style.display!=="none"){ul.style.display="none";tb.textContent="🗑️ Ver lixeira";return;}tb.textContent="🗑️ Fechar lixeira";renderTrash();});
+ loadShared();
+ setInterval(function(){if(!sbSyncing&&!sbBusyEditing())loadShared();},45000);
+ window.addEventListener("online",function(){loadShared();});
+}
+var _nidc=0;
+function nid(){_nidc=(_nidc+1)%1000;return Date.now()*1000+_nidc;}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -658,24 +741,25 @@ function renderTasks(){
 
 /* ---------- Mural ---------- */
 var pendingFileData=null,attachNoteId=null;
-$("noteFile").addEventListener("change",function(){var f=$("noteFile").files[0];pendingFileData=null;if(!f)return;if(f.size>2*1024*1024){$("noteError").textContent="Arquivo muito grande: o limite nesta versão é de 2 MB.";$("noteFile").value="";return;}var r=new FileReader();r.onload=function(){pendingFileData={filename:f.name,mimeType:f.type,sizeBytes:f.size,dataUrl:r.result};};r.readAsDataURL(f);});
+$("noteFile").addEventListener("change",function(){var f=$("noteFile").files[0];pendingFileData=null;if(!f)return;if(f.size>10*1024*1024){$("noteError").textContent="Arquivo muito grande: o limite é de 10 MB.";$("noteFile").value="";return;}var r=new FileReader();r.onload=function(){pendingFileData={filename:f.name,mimeType:f.type,sizeBytes:f.size,dataUrl:r.result};};r.readAsDataURL(f);});
 $("noteForm").addEventListener("submit",function(e){e.preventDefault();var body=$("noteBody").value.trim();if(!body){$("noteError").textContent="Escreva a nota antes de publicar.";return;}$("noteError").textContent="";
  var n={id:nid(),authorId:Number($("noteAuthor").value)||null,body:body,createdAt:new Date().toISOString()};state.notes.unshift(n);
  if(pendingFileData){state.attachments.unshift({id:nid(),noteId:n.id,filename:pendingFileData.filename,mimeType:pendingFileData.mimeType,sizeBytes:pendingFileData.sizeBytes,dataUrl:pendingFileData.dataUrl});pendingFileData=null;$("noteFile").value="";}
  $("noteBody").value="";save();renderAll();showNotice("Nota publicada no mural.");});
 function showNotice(msg){var el=$("muralNotice");el.textContent=msg;el.style.display="block";setTimeout(function(){el.style.display="none";},5000);}
-$("attachFile").addEventListener("change",function(){var f=$("attachFile").files[0];$("attachFile").value="";if(!f||attachNoteId==null)return;if(f.size>2*1024*1024){$("noteError").textContent="Arquivo muito grande: o limite nesta versão é de 2 MB.";return;}var r=new FileReader();var nidv=attachNoteId;r.onload=function(){state.attachments.unshift({id:nid(),noteId:nidv,filename:f.name,mimeType:f.type,sizeBytes:f.size,dataUrl:r.result});save();renderAll();};r.readAsDataURL(f);});
+$("attachFile").addEventListener("change",function(){var f=$("attachFile").files[0];$("attachFile").value="";if(!f||attachNoteId==null)return;if(f.size>10*1024*1024){$("noteError").textContent="Arquivo muito grande: o limite é de 10 MB.";return;}var r=new FileReader();var nidv=attachNoteId;r.onload=function(){state.attachments.unshift({id:nid(),noteId:nidv,filename:f.name,mimeType:f.type,sizeBytes:f.size,dataUrl:r.result});save();renderAll();};r.readAsDataURL(f);});
 function renderMural(){
  var ul=$("noteList");ul.innerHTML="";
  state.notes.forEach(function(n){var m=n.authorId?memberById(n.authorId):null;var li=document.createElement("li");li.className="note";if(m)li.style.borderLeft="4px solid "+m.color;
   var atts=state.attachments.filter(function(a){return a.noteId===n.id});
-  var attHtml=atts.map(function(a){return '<div style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>📎</span><span style="flex:1;min-width:120px;font-size:.88rem;font-weight:700">'+esc(a.filename)+' <span class="small">'+fmtBytes(a.sizeBytes)+'</span></span>'+(a.dataUrl?'<a class="btn ghost small" href="'+a.dataUrl+'" download="'+esc(a.filename)+'">Baixar</a>':"")+(a.dataUrl&&a.mimeType.indexOf("image/")===0?'<img src="'+a.dataUrl+'" alt="'+esc(a.filename)+'" style="max-height:140px;max-width:100%;border-radius:8px">':"")+'<button type="button" class="btn ghost small" data-delatt="'+a.id+'">Excluir</button></div>';}).join("");
+  var attHtml=atts.map(function(a){return '<div style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>📎</span><span style="flex:1;min-width:120px;font-size:.88rem;font-weight:700">'+esc(a.filename)+' <span class="small">'+fmtBytes(a.sizeBytes)+'</span></span>'+(a.dataUrl||a.path?'<button type="button" class="btn ghost small" data-dl="'+a.id+'">Baixar</button>':"")+(!a.path&&a.dataUrl?'<span class="small">enviando…</span>':"")+((a.dataUrl||a.path)&&String(a.mimeType||"").indexOf("image/")===0?'<img data-attimg="'+a.id+'" alt="'+esc(a.filename)+'" style="max-height:140px;max-width:100%;border-radius:8px">':"")+'<button type="button" class="btn ghost small" data-delatt="'+a.id+'">Excluir</button></div>';}).join("");
   li.innerHTML='<div style="display:flex;gap:8px;align-items:center">'+avatar(m)+'<div style="flex:1;min-width:0"><p style="margin:0;font-weight:800;font-size:.88rem;color:'+(m?m.color:"inherit")+'">'+esc(m?m.name:"Sem autoria")+'</p><p class="small" style="margin:0">'+fmtWhen(n.createdAt)+(m&&m.proxy?" · via e-mail, registrado pelo grupo":"")+'</p></div><button type="button" class="btn ghost small" data-delnote aria-label="Excluir nota">🗑</button></div>'
    +'<p style="white-space:pre-wrap;margin:8px 0 0">'+esc(n.body)+"</p>"+attHtml
    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost small" data-convert>⇄ Virar pendência</button><button type="button" class="btn ghost small" data-attach>📎 Anexar arquivo</button></div>'
    +'<div data-convertbox style="display:none;margin-top:10px"><label class="small" style="font-weight:700">Prazo da pendência (opcional)</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><input type="date" data-due style="border:1px solid var(--border);border-radius:10px;padding:6px"><button type="button" class="btn small" data-docreate>Criar pendência</button><button type="button" class="btn ghost small" data-cancelconv>Cancelar</button></div></div>';
   li.querySelector("[data-delnote]").addEventListener("click",function(){state.notes=state.notes.filter(function(x){return x.id!==n.id});state.attachments=state.attachments.filter(function(a){return a.noteId!==n.id});save();renderAll();});
-  li.querySelectorAll("[data-delatt]").forEach(function(b){b.addEventListener("click",function(){var id=Number(b.getAttribute("data-delatt"));state.attachments=state.attachments.filter(function(a){return a.id!==id});save();renderAll();});});
+  li.querySelectorAll("[data-delatt]").forEach(function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-delatt");state.attachments=state.attachments.filter(function(a){return String(a.id)!==String(id)});save();renderAll();});});
+  wireAttachments(li);
   var box=li.querySelector("[data-convertbox]");
   li.querySelector("[data-convert]").addEventListener("click",function(){box.style.display="block";});
   li.querySelector("[data-cancelconv]").addEventListener("click",function(){box.style.display="none";});
@@ -838,7 +922,7 @@ function venueFormHTML(v){
 function wireVenueForm(wrap,v){
  var f=wrap.querySelector("form");if(!f)return;if(v)f.querySelector('[name="kind"]').value=v.kind;
  f.querySelector("[data-cancel]").addEventListener("click",function(){wrap.innerHTML="";if(wrap.id==="venueFormWrap")wrap.style.display="none";editingVenueId=null;});
- var del=f.querySelector("[data-del]");if(del)del.addEventListener("click",function(){if(!confirm("Excluir "+v.name+"? Essa ação não pode ser desfeita."))return;state.venues=state.venues.filter(function(x){return x.id!==v.id});save();wrap.innerHTML="";editingVenueId=null;renderAll();});
+ var del=f.querySelector("[data-del]");if(del)del.addEventListener("click",function(){if(!confirm("Excluir "+v.name+"? Vai para a lixeira do Painel, e dá para restaurar."))return;state.venues=state.venues.filter(function(x){return x.id!==v.id});save();wrap.innerHTML="";editingVenueId=null;renderAll();});
  f.addEventListener("submit",function(e){e.preventDefault();var name=f.querySelector('[name="name"]').value.trim();if(!name){f.querySelector("[data-err]").textContent="Dê um nome ao cadastro.";return;}var link=f.querySelector('[name="link"]').value.trim();if(link&&!/^https?:\/\//i.test(link)){f.querySelector("[data-err]").textContent="O link precisa começar com http:// ou https://";return;}
   var p={kind:f.querySelector('[name="kind"]').value,name:name,description:f.querySelector('[name="description"]').value.trim(),types:f.querySelector('[name="types"]').value.trim(),abstractRules:f.querySelector('[name="abstractRules"]').value.trim(),deadlines:f.querySelector('[name="deadlines"]').value.trim(),checklist:f.querySelector('[name="checklist"]').value.trim(),details:f.querySelector('[name="details"]').value.trim(),link:link||null,date:f.querySelector('[name="date"]').value||null};
   if(v){v.kind=p.kind;v.name=p.name;v.description=p.description;v.types=p.types;v.abstractRules=p.abstractRules;v.deadlines=p.deadlines;v.checklist=p.checklist;v.details=p.details;v.link=p.link;v.date=p.date;}else state.venues.unshift({id:nid(),kind:p.kind,name:p.name,description:p.description,types:p.types,abstractRules:p.abstractRules,deadlines:p.deadlines,checklist:p.checklist,details:p.details,link:p.link,date:p.date,createdAt:new Date().toISOString()});
